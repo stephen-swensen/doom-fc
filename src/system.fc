@@ -184,8 +184,6 @@ module z =
             i.fatal("Z_ChangeTag: an owner is required for purgable blocks")
         b.tag = tag
 
-    let block_size = (p: any*) -> block_of(p).size
-
 // ------------------------------------------------------------------
 // w_wad. WAD files are read whole into memory at startup; a cached lump is
 // a separately allocated (and therefore aligned) copy, like the original's
