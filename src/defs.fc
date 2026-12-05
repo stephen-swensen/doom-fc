@@ -268,7 +268,7 @@ module slope =
 
 // r_defs.h silhouettes
 module sil =
-    let none_x = 0
+    let neither = 0
     let bottom = 1
     let top = 2
     let both = 3

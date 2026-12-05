@@ -243,7 +243,7 @@ module hu =
     let init = () ->
         for k in 0..fontsize do
             let name = "STCFN%03d{(i32) fontstart + k}"
-            hulib.font[k] = (patch*) w.cache_lump_name(name, pu.static_x)
+            hulib.font[k] = (patch*) w.cache_lump_name(name, pu.static)
 
     let stop = () -> headsupactive = false
 
@@ -305,7 +305,7 @@ module stlib =
 
     let mut sttminus = default(patch*)
 
-    let init = () -> sttminus = (patch*) w.cache_lump_name("STTMINUS", pu.static_x)
+    let init = () -> sttminus = (patch*) w.cache_lump_name("STTMINUS", pu.static)
 
     let init_num = (n: st_number*, x: i32, y: i32, pl: patch**, num: i32*, on: bool*, width: i32) ->
         n.x = x

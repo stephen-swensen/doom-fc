@@ -5136,7 +5136,7 @@ module p =
     let load_vertexes = (lump: i32) ->
         r.numvertexes = w.lump_length(lump) / 4
         r.vertexes = vertex[] { ptr = (vertex*) level_slice(r.numvertexes, size_of(vertex)), len = r.numvertexes }
-        let data = w.cache_lump_num(lump, pu.static_x)
+        let data = w.cache_lump_num(lump, pu.static)
         for k in 0..r.numvertexes do
             let ml0 = data + k * 4
             r.vertexes[k].x = (i32) mem.rd_i16(ml0) << 16
@@ -5146,7 +5146,7 @@ module p =
     let load_segs = (lump: i32) ->
         r.numsegs = w.lump_length(lump) / 12
         r.segs = seg[] { ptr = (seg*) level_slice(r.numsegs, size_of(seg)), len = r.numsegs }
-        let data = w.cache_lump_num(lump, pu.static_x)
+        let data = w.cache_lump_num(lump, pu.static)
         for k in 0..r.numsegs do
             let ml0 = data + k * 12
             let li = &r.segs[k]
@@ -5167,7 +5167,7 @@ module p =
     let load_subsectors = (lump: i32) ->
         r.numsubsectors = w.lump_length(lump) / 4
         r.subsectors = subsector[] { ptr = (subsector*) level_slice(r.numsubsectors, size_of(subsector)), len = r.numsubsectors }
-        let data = w.cache_lump_num(lump, pu.static_x)
+        let data = w.cache_lump_num(lump, pu.static)
         for k in 0..r.numsubsectors do
             let ms = data + k * 4
             r.subsectors[k].numlines = (i32) mem.rd_i16(ms)
@@ -5177,7 +5177,7 @@ module p =
     let load_sectors = (lump: i32) ->
         r.numsectors = w.lump_length(lump) / 26
         r.sectors = sector[] { ptr = (sector*) level_slice(r.numsectors, size_of(sector)), len = r.numsectors }
-        let data = w.cache_lump_num(lump, pu.static_x)
+        let data = w.cache_lump_num(lump, pu.static)
         for k in 0..r.numsectors do
             let ms = data + k * 26
             let ss = &r.sectors[k]
@@ -5194,7 +5194,7 @@ module p =
     let load_nodes = (lump: i32) ->
         r.numnodes = w.lump_length(lump) / 28
         r.nodes = node[] { ptr = (node*) level_slice(r.numnodes, size_of(node)), len = r.numnodes }
-        let data = w.cache_lump_num(lump, pu.static_x)
+        let data = w.cache_lump_num(lump, pu.static)
         for k in 0..r.numnodes do
             let mn = data + k * 28
             let no = &r.nodes[k]
@@ -5209,7 +5209,7 @@ module p =
         z.zfree((any*) data)
 
     let load_things = (lump: i32) ->
-        let data = w.cache_lump_num(lump, pu.static_x)
+        let data = w.cache_lump_num(lump, pu.static)
         let numthings = w.lump_length(lump) / 10
         let mut k = 0
         loop
@@ -5236,7 +5236,7 @@ module p =
     let load_line_defs = (lump: i32) ->
         r.numlines = w.lump_length(lump) / 14
         r.lines = line[] { ptr = (line*) level_slice(r.numlines, size_of(line)), len = r.numlines }
-        let data = w.cache_lump_num(lump, pu.static_x)
+        let data = w.cache_lump_num(lump, pu.static)
         for k in 0..r.numlines do
             let mld = data + k * 14
             let ld = &r.lines[k]
@@ -5277,7 +5277,7 @@ module p =
     let load_side_defs = (lump: i32) ->
         r.numsides = w.lump_length(lump) / 30
         r.sides = side[] { ptr = (side*) level_slice(r.numsides, size_of(side)), len = r.numsides }
-        let data = w.cache_lump_num(lump, pu.static_x)
+        let data = w.cache_lump_num(lump, pu.static)
         for k in 0..r.numsides do
             let msd = data + k * 30
             let sd = &r.sides[k]

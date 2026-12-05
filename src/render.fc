@@ -742,7 +742,7 @@ module r =
 
     let generate_composite = (texnum: i32) ->
         let tex = &textures[texnum]
-        let block = (u8*) z.malloc((i64) texturecompositesize[texnum], pu.static_x,
+        let block = (u8*) z.malloc((i64) texturecompositesize[texnum], pu.static,
                                    some(&texturecomposite[texnum]))
         let collump = texturecolumnlump[texnum]
         let colofs = texturecolumnofs[texnum]
@@ -805,18 +805,18 @@ module r =
             (u8*) texturecomposite[tex]! + ofs
 
     let init_textures = () ->
-        let names = w.cache_lump_name("PNAMES", pu.static_x)
+        let names = w.cache_lump_name("PNAMES", pu.static)
         let nummappatches = mem.rd_i32(names)
         let patchlookup = alloc(i32[] { len = nummappatches })!
         defer free(patchlookup)
         for k in 0..nummappatches do
             patchlookup[k] = w.check_num_for_name(mem.name_view(names + 4 + k * 8, 8))
-        let maptex1 = w.cache_lump_name("TEXTURE1", pu.static_x)
+        let maptex1 = w.cache_lump_name("TEXTURE1", pu.static)
         let numtextures1 = mem.rd_i32(maptex1)
         let maxoff1 = w.lump_length(w.get_num_for_name("TEXTURE1"))
         // TEXTURE2 is only in the registered and Ultimate DOOM IWADs
         let has2 = w.check_num_for_name("TEXTURE2") != -1
-        let maptex2 = if has2 then some(w.cache_lump_name("TEXTURE2", pu.static_x)) else none(u8*)
+        let maptex2 = if has2 then some(w.cache_lump_name("TEXTURE2", pu.static)) else none(u8*)
         let numtextures2 = match maptex2 with
         | some(m) -> mem.rd_i32(m)
         | none -> 0
@@ -1815,7 +1815,7 @@ module r =
                             dc_source = get_column(ds.skytexture, angle)
                             call_colfunc()
                 else
-                    ds_source = w.cache_lump_num(firstflat + flattranslation[pl.picnum], pu.static_x)
+                    ds_source = w.cache_lump_num(firstflat + flattranslation[pl.picnum], pu.static)
                     planeheight = math.abs(unit(pl.height) - unit(viewz))
                     let mut light = (pl.lightlevel >> lightsegshift) + extralight
                     if light >= lightlevels then light = lightlevels - 1

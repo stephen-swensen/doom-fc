@@ -190,7 +190,7 @@ module v =
         (const patch*) w.cache_lump_name(name, pu.cache)
 
     let patch_named_mut = (name: const str) ->
-        (patch*) w.cache_lump_name(name, pu.static_x)
+        (patch*) w.cache_lump_name(name, pu.static)
 
     let patch_num = (lump: i32) ->
         (const patch*) w.cache_lump_num(lump, pu.cache)

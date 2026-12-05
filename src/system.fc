@@ -102,7 +102,7 @@ struct memblock =
     pad: i64
 
 module pu =
-    let static_x = 1
+    let static = 1
     let sound = 2
     let music = 3
     let dave = 4
@@ -315,4 +315,4 @@ module w =
 
     // The cached lump as a byte slice.
     let lump_bytes = (lump: i32) ->
-        const u8[] { ptr = cache_lump_num(lump, pu.static_x), len = lumpinfo[lump].size }
+        const u8[] { ptr = cache_lump_num(lump, pu.static), len = lumpinfo[lump].size }

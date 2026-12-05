@@ -21,7 +21,7 @@ struct musicinfo =
 
 // sfxenum_t
 module sfx =
-    let none_x = 0
+    let no_sound = 0
     let pistol = 1
     let shotgn = 2
     let sgcock = 3
@@ -134,7 +134,7 @@ module sfx =
 
 // musicenum_t
 module mus =
-    let none_x = 0
+    let no_music = 0
     let e1m1 = 1
     let e1m2 = 2
     let e1m3 = 3
