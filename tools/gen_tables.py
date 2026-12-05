@@ -14,7 +14,7 @@ import os
 RESERVED = set("""let mut const struct union enum error module namespace import from as
 extern private match with when if then else for in do loop break continue return defer
 ignore some true false none ok err void guarded unguarded checked unchecked alloc alloca
-free sizeof alignof bitcast enum_of default assert static_assert error_name
+free size_of align_of bit_cast enum_of default assert static_assert error_name
 atomic_load_acquire atomic_store_release i8 i16 i32 i64 u8 u16 u32 u64 isize usize f32 f64
 bool char any str cstr""".split())
 

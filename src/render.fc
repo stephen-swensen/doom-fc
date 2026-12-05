@@ -1896,7 +1896,7 @@ module r =
                                 i.fatal(alloca("R_InitSprites: Sprite %.8s{spritename} frame %c{(u8) ('A' + f)} is missing rotations"))
                 sprites[k].numframes = maxframe
                 let frames = alloc(spriteframe, (i64) maxframe)!
-                mem.memcpy((any*) frames, (const any*) sprtemp.ptr, (i64) maxframe * sizeof(spriteframe))
+                mem.memcpy((any*) frames, (const any*) sprtemp.ptr, (i64) maxframe * size_of(spriteframe))
                 sprites[k].spriteframes = frames
 
     let init_sprites = () -> init_sprite_defs()
