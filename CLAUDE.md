@@ -71,9 +71,6 @@ bugs. The project is GPL v2.
   unless given `-scale N`. Tests that read screenshots must run under a
   scratch `$DOOM_FC_HOME`, because the user's `default.cfg` (screen size and
   so on) changes frames.
-- `tools/gen_tables.py ../DOOM/linuxdoom-1.10 src` regenerates `info.fc`,
-  `sounds.fc`, `tables.fc`, `dstrings.fc`, `gamma.fc` and `random.fc`. Never
-  hand-edit those files.
 
 ## Architecture
 
@@ -120,7 +117,7 @@ Doom's C files call each other in every direction, so:
   A sound has an origin (`snd.start_sound(mo, id)`) or none
   (`snd.start_local_sound(id)`). An intercept is a union, `line` or
   `thing`.
-- C function pointers that reach savegames or generated tables become
+- C function pointers that reach savegames or the data tables become
   small dispatches. A thinker's function is `enum thinkf`, dispatched in
   `p.run_thinker`. A state's codepointer is `enum actionf`, dispatched in
   `p.call_mobj_action` / `p.call_psp_action`. Menu routines, drawers and
