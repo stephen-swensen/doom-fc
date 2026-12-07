@@ -497,7 +497,7 @@ module d =
             if pt < argv.count() - 1 then scale = argv.int_after(pt)
             if scale < 10 then scale = 10
             if scale > 400 then scale = 400
-            i.print(alloca("turbo scale: %d{scale}%%\n"))
+            i.print(alloca("turbo scale: %d{scale}%\n"))
             g.forwardmove[0] = g.forwardmove[0] * scale / 100
             g.forwardmove[1] = g.forwardmove[1] * scale / 100
             g.sidemove[0] = g.sidemove[0] * scale / 100
