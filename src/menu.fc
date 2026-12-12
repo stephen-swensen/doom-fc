@@ -77,7 +77,7 @@ module misc =
         | ok(buf) -> some((u8[]) buf)
         | err(_) -> none(u8[])
 
-    let defaults_names = (const str)[] {
+    let const defaults_names = (const str)[] {
         "mouse_sensitivity", "sfx_volume", "music_volume", "show_messages",
         "key_right", "key_left", "key_up", "key_down", "key_strafeleft", "key_straferight",
         "key_fire", "key_use", "key_strafe", "key_speed",
@@ -113,7 +113,7 @@ module misc =
         | 22 -> &iv.scale_factor
         | _ -> &r.smooth_lighting
 
-    let default_values = i32[] {
+    let const default_values = i32[] {
         5, 8, 8, 1,
         dd.key_rightarrow, dd.key_leftarrow, dd.key_uparrow, dd.key_downarrow, ',', '.',
         dd.key_rctrl, ' ', dd.key_ralt, dd.key_rshift,
@@ -256,8 +256,8 @@ module m =
     let mut save_string_enter = false
     let mut save_slot = 0
     let mut save_char_index = 0
-    let mut save_old_string = u8[] { len = 24 }
-    let mut savegamestrings = u8[] { len = 240 }
+    let save_old_string = u8[] { len = 24 }
+    let savegamestrings = u8[] { len = 240 }
     let mut item_on = 0
     let mut skull_anim_counter = 0
     let mut which_skull = 0
@@ -266,14 +266,14 @@ module m =
     let mut tempstring = default(str)
     let mut endstring = default(str)
 
-    let gammamsg = (const str)[] { dstr.gammalvl0, dstr.gammalvl1, dstr.gammalvl2, dstr.gammalvl3, dstr.gammalvl4 }
-    let skull_name = (const str)[] { "M_SKULL1", "M_SKULL2" }
-    let detail_names = (const str)[] { "M_GDHIGH", "M_GDLOW" }
-    let msg_names = (const str)[] { "M_MSGOFF", "M_MSGON" }
+    let const gammamsg = (const str)[] { dstr.gammalvl0, dstr.gammalvl1, dstr.gammalvl2, dstr.gammalvl3, dstr.gammalvl4 }
+    let const skull_name = (const str)[] { "M_SKULL1", "M_SKULL2" }
+    let const detail_names = (const str)[] { "M_GDHIGH", "M_GDLOW" }
+    let const msg_names = (const str)[] { "M_MSGOFF", "M_MSGON" }
 
     // The DOS v1.9 quit messages. (linuxdoom's endmsg[] lost two commas,
     // which runs M_QuitDOOM off the end of the table.)
-    let endmsg1 = (const str)[] {
+    let const endmsg1 = (const str)[] {
         "please don't leave, there's more\ndemons to toast!",
         "let's beat it -- this is turning\ninto a bloodbath!",
         "i wouldn't leave if i were you.\ndos is much worse.",
@@ -282,7 +282,7 @@ module m =
         "ya know, next time you come in here\ni'm gonna toast ya.",
         "go ahead and leave. see if i care."
     }
-    let endmsg2 = (const str)[] {
+    let const endmsg2 = (const str)[] {
         "you want to quit?\nthen, thou hast lost an eighth!",
         "don't go now, there's a \ndimensional shambler waiting\nat the dos prompt!",
         "get outta here and go back\nto your boring programs.",
@@ -292,20 +292,20 @@ module m =
         "you're lucky i don't smack\nyou for thinking about leaving."
     }
 
-    let quitsounds = i32[] { sfx.pldeth, sfx.dmpain, sfx.popain, sfx.slop, sfx.telept, sfx.posit1, sfx.posit3, sfx.sgtatk }
-    let quitsounds2 = i32[] { sfx.vilact, sfx.getpow, sfx.boscub, sfx.slop, sfx.skeswg, sfx.kntdth, sfx.bspact, sfx.sgtatk }
+    let const quitsounds = i32[] { sfx.pldeth, sfx.dmpain, sfx.popain, sfx.slop, sfx.telept, sfx.posit1, sfx.posit3, sfx.sgtatk }
+    let const quitsounds2 = i32[] { sfx.vilact, sfx.getpow, sfx.boscub, sfx.slop, sfx.skeswg, sfx.kntdth, sfx.bspact, sfx.sgtatk }
 
     // the menus
-    let mut main_menu = menuitem[] { len = 6 }
-    let mut episode_menu = menuitem[] { len = 4 }
-    let mut new_game_menu = menuitem[] { len = 5 }
-    let mut options_menu = menuitem[] { len = 8 }
-    let mut graphics_menu = menuitem[] { len = 2 }
-    let mut read_menu1 = menuitem[] { len = 1 }
-    let mut read_menu2 = menuitem[] { len = 1 }
-    let mut sound_menu = menuitem[] { len = 4 }
-    let mut load_menu = menuitem[] { len = 6 }
-    let mut save_menu = menuitem[] { len = 6 }
+    let main_menu = menuitem[] { len = 6 }
+    let episode_menu = menuitem[] { len = 4 }
+    let new_game_menu = menuitem[] { len = 5 }
+    let options_menu = menuitem[] { len = 8 }
+    let graphics_menu = menuitem[] { len = 2 }
+    let read_menu1 = menuitem[] { len = 1 }
+    let read_menu2 = menuitem[] { len = 1 }
+    let sound_menu = menuitem[] { len = 4 }
+    let load_menu = menuitem[] { len = 6 }
+    let save_menu = menuitem[] { len = 6 }
 
     let mut main_def = default(menudef)
     let mut epi_def = default(menudef)

@@ -205,7 +205,7 @@ module mus =
     let nummusic = 68
 
 module sounds =
-    let mut s_music = musicinfo[] {
+    let s_music = musicinfo[] {
         musicinfo { name = "", lumpnum = 0, handle = 0 },
         musicinfo { name = "e1m1", lumpnum = 0, handle = 0 },
         musicinfo { name = "e1m2", lumpnum = 0, handle = 0 },
@@ -276,7 +276,7 @@ module sounds =
         musicinfo { name = "dm2int", lumpnum = 0, handle = 0 }
     }
 
-    let mut s_sfx = sfxinfo[] {
+    let s_sfx = sfxinfo[] {
         sfxinfo { name = "none", singularity = false, priority = 0, link = -1, pitch = -1, volume = -1, usefulness = 0, lumpnum = 0 },
         sfxinfo { name = "pistol", singularity = false, priority = 64, link = -1, pitch = -1, volume = -1, usefulness = 0, lumpnum = 0 },
         sfxinfo { name = "shotgn", singularity = false, priority = 64, link = -1, pitch = -1, volume = -1, usefulness = 0, lumpnum = 0 },

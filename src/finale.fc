@@ -22,7 +22,7 @@ module f =
     let mut finaletext = ""
     let mut finaleflat = ""
 
-    let castorder = castinfo[] {
+    let const castorder = castinfo[] {
         castinfo { name = dstr.cc_zombie, type = mt.possessed },
         castinfo { name = dstr.cc_shotgun, type = mt.shotguy },
         castinfo { name = dstr.cc_heavy, type = mt.chainguy },

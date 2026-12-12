@@ -58,7 +58,7 @@ module amap =
     // how much zoom-out per tic: pulls out to 0.5x in 1 second
     let m_zoomout = 64251               // (int)(FRACUNIT/1.02)
 
-    let player_arrow = mline[] {
+    let const player_arrow = mline[] {
         mline { ax = -1048576, ay = 0, bx = 1198372, by = 0 },
         mline { ax = 1198372, ay = 0, bx = 599186, by = 299593 },
         mline { ax = 1198372, ay = 0, bx = 599186, by = -299593 },
@@ -67,7 +67,7 @@ module amap =
         mline { ax = -748983, ay = 0, bx = -1048576, by = 299593 },
         mline { ax = -748983, ay = 0, bx = -1048576, by = -299593 }
     }
-    let cheat_player_arrow = mline[] {
+    let const cheat_player_arrow = mline[] {
         mline { ax = -1048576, ay = 0, bx = 1198372, by = 0 },
         mline { ax = 1198372, ay = 0, bx = 599186, by = 199728 },
         mline { ax = 1198372, ay = 0, bx = 599186, by = -199728 },
@@ -85,12 +85,12 @@ module amap =
         mline { ax = 199728, ay = -171196, bx = 237177, by = -208645 },
         mline { ax = 237177, ay = -208645, bx = 319565, by = -171196 }
     }
-    let triangle_guy = mline[] {
+    let const triangle_guy = mline[] {
         mline { ax = -56819, ay = -32768, bx = 56819, by = -32768 },
         mline { ax = 56819, ay = -32768, bx = 0, by = 65536 },
         mline { ax = 0, ay = 65536, bx = -56819, by = -32768 }
     }
-    let thintriangle_guy = mline[] {
+    let const thintriangle_guy = mline[] {
         mline { ax = -32768, ay = -45875, bx = 65536, by = 0 },
         mline { ax = 65536, ay = 0, bx = -32768, by = 45875 },
         mline { ax = -32768, ay = 45875, bx = -32768, by = -45875 }
@@ -149,9 +149,9 @@ module amap =
     // used by FTOM to scale from frame-buffer-to-map coords (=1/scale_mtof)
     let mut scale_ftom = 0
     let mut plr = default(player*)    // the player represented by an arrow
-    let mut marknums = patch*[] { len = 10 }    // numbers used for marking by the automap
-    let mut markpoints_x = i32[] { len = 10 }    // where the points are
-    let mut markpoints_y = i32[] { len = 10 }
+    let marknums = patch*[] { len = 10 }    // numbers used for marking by the automap
+    let markpoints_x = i32[] { len = 10 }    // where the points are
+    let markpoints_y = i32[] { len = 10 }
     let mut markpointnum = 0    // next point to be assigned
     let mut followplayer = true    // specifies whether to follow the player around
     let mut cheat_amap = default(cheatseq)
@@ -161,7 +161,7 @@ module amap =
     let mut bigstate = false
     let mut markbuf = default(str)
     let mut nexttic = 0
-    let litelevels = i32[] { 0, 4, 7, 10, 12, 14, 15, 15 }
+    let const litelevels = i32[] { 0, 4, 7, 10, 12, 14, 15, 15 }
     let mut litelevelscnt = 0
 
     let ftom = (x: i32) -> fx.mul(x << 16, scale_ftom)
@@ -672,7 +672,7 @@ module amap =
             l.by = by + y
             draw_mline(&l, color)
 
-    let their_colors = i32[] { 7 * 16, 6 * 16, 4 * 16, 256 - 5 * 16 }
+    let const their_colors = i32[] { 7 * 16, 6 * 16, 4 * 16, 256 - 5 * 16 }
 
     let draw_players = () ->
         if !ds.netgame then

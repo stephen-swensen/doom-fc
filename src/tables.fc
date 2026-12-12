@@ -15,7 +15,7 @@ module tables =
     // two arrays sit in memory in the original: the renderer can index
     // finesine slightly below 0 (R_ScaleFromGlobalAngle at extreme
     // angles) and must then read the tail of finetangent, as DOOM does.
-    let fine = i32[] {
+    let const fine = i32[] {
         -170910304, -56965752, -34178904, -24413316, -18988036, -15535599, -13145455, -11392683, -10052327, -8994149,
         -8137527, -7429880, -6835455, -6329090, -5892567, -5512368, -5178251, -4882318, -4618375, -4381502,
         -4167737, -3973855, -3797206, -3635590, -3487165, -3350381, -3223918, -3106651, -2997613, -2895966,
@@ -1456,7 +1456,7 @@ module tables =
     let sin = (i: i32) -> fine[4096 + i]
     let cos = (i: i32) -> fine[4096 + fineangles / 4 + i]
 
-    let tantoangle = u32[] {
+    let const tantoangle = u32[] {
         0u32, 333772u32, 667544u32, 1001315u32, 1335086u32, 1668857u32, 2002626u32, 2336395u32,
         2670163u32, 3003929u32, 3337694u32, 3671457u32, 4005219u32, 4338979u32, 4672736u32, 5006492u32,
         5340245u32, 5673995u32, 6007743u32, 6341488u32, 6675230u32, 7008968u32, 7342704u32, 7676435u32,

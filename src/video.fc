@@ -49,7 +49,7 @@ module v =
     // writes full_light, and copies carry the light with the pixels.
     let mut lights = default(u8*[])
     let full_light = 255u8
-    let mut dirtybox = i32[] { len = 4 }
+    let dirtybox = i32[] { len = 4 }
 
     let gamma = (level: i32, v: u8) -> gammatbl.table[level * 256 + (i32) v]
 
@@ -203,11 +203,11 @@ module iv =
     let mut renderer = default(any*)
     let mut texture = none(any*)    // made by the first sync_texture
     let mut pixels = default(u32[])
-    let mut palette = u32[] { len = 256 }
+    let palette = u32[] { len = 256 }
     // Every (light, index) pair as ARGB, at light * 256 + index: the
     // palette darkened toward black, gamma-corrected after the multiply.
     // Row v.full_light is `palette`.
-    let mut lit_palette = u32[] { len = 65536 }
+    let lit_palette = u32[] { len = 65536 }
     let mut headless = false
     let mut fullscreen = false
     let mut grabmouse = true

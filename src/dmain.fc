@@ -398,7 +398,7 @@ module d =
 
     // $DOOM_FC_DATA_DIR, then ./data (if it holds an IWAD), then the
     // install location baked in by the Makefile.
-    let iwad_names = (const str)[] { "doom2f.wad", "doom2.wad", "plutonia.wad", "tnt.wad", "doomu.wad", "doom.wad", "doom1.wad" }
+    let const iwad_names = (const str)[] { "doom2f.wad", "doom2.wad", "plutonia.wad", "tnt.wad", "doomu.wad", "doom.wad", "doom1.wad" }
 
     let resolve_data_dir = () ->
         match sys.env("DOOM_FC_DATA_DIR") with

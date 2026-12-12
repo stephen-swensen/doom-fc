@@ -77,28 +77,28 @@ module isnd =
     let op_mus_resume = 7
 
     let mut device = 0u32
-    let mut lengths = i32[] { len = 128 }
-    let mut sample_rates = i32[] { len = 128 }
-    let mut steptable = i32[] { len = 256 }
+    let lengths = i32[] { len = 128 }
+    let sample_rates = i32[] { len = 128 }
+    let steptable = i32[] { len = 256 }
     let mut pitch_shift = false
     let mut nosound = false
     let mut nomusic = false
 
     // the ring (main -> audio)
     let ring_size = 256
-    let mut ring = sndcmd[] { len = 256 }
+    let ring = sndcmd[] { len = 256 }
     let mut ring_head = 0i64    // advanced only by the audio thread
     let mut ring_tail = 0i64    // advanced only by the main thread
 
     // audio-thread state
-    let mut chans = sfxchannel[] { len = 8 }
+    let chans = sfxchannel[] { len = 8 }
     let mut mix_buf = default(i32[])
-    let mut finished = i32[] { len = 8 }    // published by the audio thread
+    let finished = i32[] { len = 8 }    // published by the audio thread
 
     // main-thread state
-    let mut slot_handle = i32[] { len = 8 }
-    let mut slot_id = i32[] { len = 8 }
-    let mut slot_start = i32[] { len = 8 }
+    let slot_handle = i32[] { len = 8 }
+    let slot_id = i32[] { len = 8 }
+    let slot_start = i32[] { len = 8 }
     let mut handlenums = 0
 
     // -headless -sndcapture FILE: no device; the mixer runs one tic's worth
@@ -421,7 +421,7 @@ module snd =
 
     // Per level startup code. Kills playing sounds at start of level,
     // determines music if any, changes music.
-    let spmus = i32[] {
+    let const spmus = i32[] {
         // Song - Who? - Where?
         mus.e3m4,    // American  e4m1
         mus.e3m2,    // Romero    e4m2

@@ -42,12 +42,12 @@ module wi =
         | stat_count
         | show_next_loc
 
-    let lnodes_x = i32[] {
+    let const lnodes_x = i32[] {
         185, 148, 69, 209, 116, 166, 71, 135, 71,
         254, 97, 188, 128, 214, 133, 208, 148, 235,
         156, 48, 174, 265, 130, 279, 198, 140, 281
     }
-    let lnodes_y = i32[] {
+    let const lnodes_y = i32[] {
         164, 143, 122, 102, 89, 55, 56, 29, 24,
         25, 50, 64, 78, 92, 130, 136, 140, 158,
         168, 154, 95, 75, 48, 23, 48, 25, 136
@@ -108,11 +108,11 @@ module wi =
 
     // GRAPHICS
     let mut bg = none(patch*)    // the background, once loaded
-    let mut yah = patch*[] { len = 2 }
+    let yah = patch*[] { len = 2 }
     let mut splat = default(patch*)
     let mut percent = default(patch*)
     let mut colon = default(patch*)
-    let mut num = patch*[] { len = 10 }
+    let num = patch*[] { len = 10 }
     let mut wiminus = default(patch*)
     let mut finished = default(patch*)
     let mut entering = default(patch*)
@@ -124,7 +124,7 @@ module wi =
     let mut time = default(patch*)
     let mut par = default(patch*)
     let mut sucks = default(patch*)
-    let mut lnames = patch*[] { len = 32 }
+    let lnames = patch*[] { len = 32 }
 
     let plr = () -> &wbs.plyr[me]
 

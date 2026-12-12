@@ -62,9 +62,9 @@ module musplay =
     // ------------------------------------------------------------------
 
     // MUS controller numbers 1..9 as MIDI controllers (0 is program change).
-    let ctrl_map = i32[] { 0, 0, 1, 7, 10, 11, 91, 93, 64, 67 }
+    let const ctrl_map = i32[] { 0, 0, 1, 7, 10, 11, 91, 93, 64, 67 }
     // MUS system events 10..14 as MIDI channel-mode controllers.
-    let sys_map = i32[] { 120, 123, 126, 127, 121 }
+    let const sys_map = i32[] { 120, 123, 126, 127, 121 }
 
     let midi_channel = (mc: i32) ->
         if mc == 15 then 9 else if mc >= 9 then mc + 1 else mc

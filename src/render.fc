@@ -137,9 +137,9 @@ module r =
     let lighting_on = () -> (if lighting_override >= 0 then lighting_override else smooth_lighting) != 0
     // this frame lights smoothly: smooth_lighting, and no fixed colormap
     let mut lit = false
-    let mut scalelight = u8*[] { len = 16 * 48 }
-    let mut scalelightfixed = u8*[] { len = 48 }
-    let mut zlight = u8*[] { len = 16 * 128 }
+    let scalelight = u8*[] { len = 16 * 48 }
+    let scalelightfixed = u8*[] { len = 48 }
+    let zlight = u8*[] { len = 16 * 128 }
     let mut extralight = 0
 
     let mut setblocks = 10
@@ -295,7 +295,7 @@ module r =
 
     // FUZZTABLE, as rows down (+1) or up (-1); one row is a 320 base row,
     // so hires screens step v.hy screen rows.
-    let fuzzoffset = i32[] {
+    let const fuzzoffset = i32[] {
         1, -1, 1, -1, 1, 1, -1,
         1, 1, -1, 1, 1, 1, -1,
         1, 1, 1, -1, -1, -1, -1,
@@ -317,9 +317,9 @@ module r =
     let mut frontsector = default(sector*)
     let mut backsector = none(sector*)
     // drawsegs; one spare slot past MAXDRAWSEGS keeps ds_p's end pointer valid
-    let mut drawsegs = drawseg[] { len = 257 }
+    let drawsegs = drawseg[] { len = 257 }
     let mut ds_p = 0
-    let mut solidsegs = cliprange[] { len = 32 }
+    let solidsegs = cliprange[] { len = 32 }
     let mut newend = 0
 
     let mut segtextured = false
@@ -362,7 +362,7 @@ module r =
     // r_plane state
     // ---------------------------------------------------------------
 
-    let mut visplanes = visplane[] { len = 128 }
+    let visplanes = visplane[] { len = 128 }
     let mut lastvisplane = 0
     // the planes this subsector's floor and ceiling are drawn into; none
     // when the view is on the other side of one, so it can't be seen
@@ -390,10 +390,10 @@ module r =
     let mut screenheightarray = default(i16[])
     let mut sprites = default(spritedef[])
     let mut numsprites = 0
-    let mut sprtemp = spriteframe[] { len = 29 }
+    let sprtemp = spriteframe[] { len = 29 }
     let mut maxframe = 0
     let mut spritename = ""
-    let mut vissprites = vissprite[] { len = 128 }
+    let vissprites = vissprite[] { len = 128 }
     let mut vissprite_p = 0
     let mut overflowsprite = default(vissprite)
     let mut mfloorclip = default(i16*)
@@ -1292,7 +1292,7 @@ module r =
             else
                 clip_pass_wall_segment(x1, x2 - 1)
 
-    let checkcoord = i32[] {
+    let const checkcoord = i32[] {
         3, 0, 2, 1,
         3, 0, 2, 0,
         3, 1, 2, 0,

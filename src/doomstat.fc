@@ -72,14 +72,14 @@ module ds =
     let mut gameaction = ga.nothing
     let mut gametic = 0
 
-    let mut players = player[] { len = 4 }
-    let mut playeringame = bool[] { len = 4 }
+    let players = player[] { len = 4 }
+    let playeringame = bool[] { len = 4 }
 
     // p_setup
     let max_dm_starts = 10
-    let mut deathmatchstarts = mapthing[] { len = 10 }
+    let deathmatchstarts = mapthing[] { len = 10 }
     let mut deathmatch_p = 0
-    let mut playerstarts = mapthing[] { len = 4 }
+    let playerstarts = mapthing[] { len = 4 }
 
     let mut wminfo = default(wbstartstruct)
 
@@ -116,7 +116,7 @@ module ds =
     let mut maketic = 0
     let mut ticdup = 1
 
-    let mut netcmds = ticcmd[] { len = 4 * 12 }
+    let netcmds = ticcmd[] { len = 4 * 12 }
     let backuptics = 12
 
     let netcmd = (pl: i32, tic: i32) -> &netcmds[pl * backuptics + tic % backuptics]
@@ -126,7 +126,7 @@ module ds =
     // ------------------------------------------------------------------
 
     let maxevents = 64
-    let mut events = event[] { len = 64 }
+    let events = event[] { len = 64 }
     let mut eventhead = 0
     let mut eventtail = 0
 
@@ -164,7 +164,7 @@ module ds =
     // G_LoadGame / G_SaveGame requests
     let mut savename = default(str)
     let mut savegameslot = 0
-    let mut savedescription = u8[] { len = 32 }
+    let savedescription = u8[] { len = 32 }
     let mut sendsave = false
     let mut sendpause = false
 

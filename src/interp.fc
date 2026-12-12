@@ -34,21 +34,21 @@ module interp =
     let mut active = false
 
     // the console player's weapon sprites at the snapshot
-    let mut psp_sx = i32[] { len = 2 }
-    let mut psp_sy = i32[] { len = 2 }
-    let mut psp_state = (const state*?)[] { len = 2 }
+    let psp_sx = i32[] { len = 2 }
+    let psp_sy = i32[] { len = 2 }
+    let psp_state = (const state*?)[] { len = 2 }
     // scrolling walls (special 48), by linespeciallist index
-    let mut scroll_prev = i32[] { len = 64 }
+    let scroll_prev = i32[] { len = 64 }
 
     // the real values begin() overwrote, for finish()
     let mut saved = default(interp_saved[])
     let mut nsaved = 0
     let mut sec_floor = default(i32[])
     let mut sec_ceil = default(i32[])
-    let mut scroll_cur = i32[] { len = 64 }
+    let scroll_cur = i32[] { len = 64 }
     let mut cur_viewz = 0
-    let mut cur_psp_sx = i32[] { len = 2 }
-    let mut cur_psp_sy = i32[] { len = 2 }
+    let cur_psp_sx = i32[] { len = 2 }
+    let cur_psp_sy = i32[] { len = 2 }
 
     let lerp = (a: i32, b: i32, f: i32) ->
         a + (i32) ((((i64) b - (i64) a) * (i64) f) >> 16)

@@ -339,7 +339,7 @@ module p =
     // Intercepts. The original's fixed MAXINTERCEPTS (128) array can be
     // overrun on long traces; we keep room for more so FC's bounds checks
     // don't abort where vanilla silently scribbled.
-    let mut intercepts = intercept[] { len = 512 }
+    let intercepts = intercept[] { len = 512 }
     let mut intercept_p = 0
     let mut trace = default(divline)
     let mut earlyout = false
@@ -734,8 +734,8 @@ module p =
         add_thinker(&mobj.thinker)
         mobj
 
-    let mut itemrespawnque = mapthing[] { len = 128 }
-    let mut itemrespawntime = i32[] { len = 128 }
+    let itemrespawnque = mapthing[] { len = 128 }
+    let itemrespawntime = i32[] { len = 128 }
     let mut iquehead = 0
     let mut iquetail = 0
 
@@ -937,7 +937,7 @@ module p =
     // p_map
     // ==================================================================
 
-    let mut tmbbox = i32[] { len = 4 }
+    let tmbbox = i32[] { len = 4 }
     let mut tmthing = default(mobj*)
     let mut tmflags = 0
     let mut tmx = 0
@@ -953,7 +953,7 @@ module p =
     // keep track of special lines as they are hit, but don't process
     // them until the move is proven valid. (MAXSPECIALCROSS is 8 in the
     // original, whose overflow corrupts memory; we keep a deeper list.)
-    let mut spechit = line*[] { len = 64 }
+    let spechit = line*[] { len = 64 }
     let mut numspechit = 0
 
     let pit_stomp_thing = (thing: mobj*) ->
@@ -1520,7 +1520,7 @@ module p =
     let mut strace = default(divline)    // from t1 to t2
     let mut t2x = 0
     let mut t2y = 0
-    let mut sightcounts = i32[] { len = 2 }
+    let sightcounts = i32[] { len = 2 }
 
     // Returns side 0 (front), 1 (back), or 2 (on).
     let divline_side = (x: i32, y: i32, nd: const divline*) ->
@@ -1657,8 +1657,8 @@ module p =
 
     let bonusadd = 6
     // a weapon is found with two clip loads, a big item has five clip loads
-    let maxammo = i32[] { 200, 50, 300, 50 }
-    let clipammo = i32[] { 10, 4, 20, 1 }
+    let const maxammo = i32[] { 200, 50, 300, 50 }
+    let const clipammo = i32[] { 10, 4, 20, 1 }
 
     // Num is the number of clip loads, not the individual count (0 = 1/2 clip).
     // Returns false if the ammo can't be picked up at all
@@ -2051,8 +2051,8 @@ module p =
     // p_enemy
     // ==================================================================
 
-    let opposite = i32[] { 4, 5, 6, 7, 0, 1, 2, 3, 8 }
-    let diags = i32[] { 3, 1, 5, 7 }
+    let const opposite = i32[] { 4, 5, 6, 7, 0, 1, 2, 3, 8 }
+    let const diags = i32[] { 3, 1, 5, 7 }
 
     // ENEMY THINKING: Enemies are allways spawned with targetplayer = -1,
     // threshold = 0. Most monsters are spawned unaware of all players, but
@@ -2120,8 +2120,8 @@ module p =
         rnd.p_random() >= dist
 
     // Move in the current direction, returns false if the move is blocked.
-    let xspeed = i32[] { 65536, 47000, 0, -47000, -65536, -47000, 0, 47000 }
-    let yspeed = i32[] { 0, 47000, 65536, 47000, 0, -47000, -65536, -47000 }
+    let const xspeed = i32[] { 65536, 47000, 0, -47000, -65536, -47000, 0, 47000 }
+    let const yspeed = i32[] { 0, 47000, 65536, 47000, 0, -47000, -65536, -47000 }
 
     let move = (actor: mobj*) ->
         if actor.movedir == di_nodir then return false
@@ -2850,7 +2850,7 @@ module p =
         snd.start_sound(pl.mo!, sfx.dbcls)
         a_refire(pl, psp)
 
-    let mut braintargets = mobj*[] { len = 32 }
+    let braintargets = mobj*[] { len = 32 }
     let mut numbraintargets = 0
     let mut braintargeton = 0
     let mut brain_easy = 0
@@ -3658,7 +3658,7 @@ module p =
     // p_plats
     // ==================================================================
 
-    let mut activeplats = (plat*?)[] { len = 30 }
+    let activeplats = (plat*?)[] { len = 30 }
 
     // Move a plat up and down
     let t_plat_raise = (pl: plat*) ->
@@ -3794,7 +3794,7 @@ module p =
     // p_ceilng
     // ==================================================================
 
-    let mut activeceilings = (ceiling*?)[] { len = 30 }
+    let activeceilings = (ceiling*?)[] { len = 30 }
 
     let t_move_ceiling = (cl: ceiling*) ->
         let org = (mobj*) &cl.sector.soundorg
@@ -4396,19 +4396,19 @@ module p =
     // ==================================================================
 
     // Animating textures and planes. There is another anim_t used in wi_stuff.
-    let animdef_istexture = i32[] { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }
-    let animdef_endname = (const str)[] {
+    let const animdef_istexture = i32[] { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }
+    let const animdef_endname = (const str)[] {
         "NUKAGE3", "FWATER4", "SWATER4", "LAVA4", "BLOOD3", "RROCK08", "SLIME04", "SLIME08", "SLIME12",
         "BLODGR4", "SLADRIP3", "BLODRIP4", "FIREWALL", "GSTFONT3", "FIRELAVA", "FIREMAG3", "FIREBLU2",
         "ROCKRED3", "BFALL4", "SFALL4", "WFALL4", "DBRAIN4"
     }
-    let animdef_startname = (const str)[] {
+    let const animdef_startname = (const str)[] {
         "NUKAGE1", "FWATER1", "SWATER1", "LAVA1", "BLOOD1", "RROCK05", "SLIME01", "SLIME05", "SLIME09",
         "BLODGR1", "SLADRIP1", "BLODRIP1", "FIREWALA", "GSTFONT1", "FIRELAV3", "FIREMAG1", "FIREBLU1",
         "ROCKRED1", "BFALL1", "SFALL1", "WFALL1", "DBRAIN1"
     }
 
-    let mut anims = anim[] { len = 32 }
+    let anims = anim[] { len = 32 }
     let mut lastanim = 0
 
     let init_pic_anims = () ->
@@ -4480,7 +4480,7 @@ module p =
     // floor height passed. If no such height exists the floorheight passed
     // is returned.
     let max_adjoining_sectors = 20
-    let mut heightlist = i32[] { len = 20 }
+    let heightlist = i32[] { len = 20 }
 
     let find_next_highest_floor = (sec: sector*, currentheight: i32) ->
         let height = currentheight
@@ -4898,7 +4898,7 @@ module p =
 
     // SPECIAL SPAWNING
     let mut numlinespecials = 0
-    let mut linespeciallist = line*[] { len = 64 }
+    let linespeciallist = line*[] { len = 64 }
 
     // After the map has been loaded, scan for specials that spawn thinkers
     let spawn_specials = () ->
@@ -4950,7 +4950,7 @@ module p =
     // p_switch
     // ==================================================================
 
-    let switch_name1 = (const str)[] {
+    let const switch_name1 = (const str)[] {
         // Doom shareware episode 1 switches
         "SW1BRCOM", "SW1BRN1", "SW1BRN2", "SW1BRNGN", "SW1BROWN", "SW1COMM", "SW1COMP", "SW1DIRT",
         "SW1EXIT", "SW1GRAY", "SW1GRAY1", "SW1METAL", "SW1PIPE", "SW1SLAD", "SW1STARG", "SW1STON1",
@@ -4962,7 +4962,7 @@ module p =
         "SW1PANEL", "SW1ROCK", "SW1MET2", "SW1WDMET", "SW1BRIK", "SW1MOD1", "SW1ZIM", "SW1STON6",
         "SW1TEK", "SW1MARB", "SW1SKULL"
     }
-    let switch_name2 = (const str)[] {
+    let const switch_name2 = (const str)[] {
         "SW2BRCOM", "SW2BRN1", "SW2BRN2", "SW2BRNGN", "SW2BROWN", "SW2COMM", "SW2COMP", "SW2DIRT",
         "SW2EXIT", "SW2GRAY", "SW2GRAY1", "SW2METAL", "SW2PIPE", "SW2SLAD", "SW2STARG", "SW2STON1",
         "SW2STON2", "SW2STONE", "SW2STRTN",
@@ -4971,15 +4971,15 @@ module p =
         "SW2PANEL", "SW2ROCK", "SW2MET2", "SW2WDMET", "SW2BRIK", "SW2MOD1", "SW2ZIM", "SW2STON6",
         "SW2TEK", "SW2MARB", "SW2SKULL"
     }
-    let switch_episode = i32[] {
+    let const switch_episode = i32[] {
         1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
         2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
         3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3
     }
 
-    let mut switchlist = i32[] { len = 100 }
+    let switchlist = i32[] { len = 100 }
     let mut numswitches = 0
-    let mut buttonlist = button[] { len = 16 }
+    let buttonlist = button[] { len = 16 }
 
     // Only called at game initialization.
     let init_switch_list = () ->

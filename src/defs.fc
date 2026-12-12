@@ -782,7 +782,7 @@ struct weaponinfo =
 
 // d_items.c
 module items =
-    let weaponinfo = weaponinfo[] {
+    let const weaponinfo = weaponinfo[] {
         // fist
         weaponinfo { ammo = am.noammo, upstate = sn.punchup, downstate = sn.punchdown,
                      readystate = sn.punch, atkstate = sn.punch1, flashstate = sn.null },

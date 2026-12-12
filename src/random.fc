@@ -5,7 +5,7 @@
 // everything that must not disturb it.
 
 module rnd =
-    let rndtable = u8[] {
+    let const rndtable = u8[] {
         0u8, 8u8, 109u8, 220u8, 222u8, 241u8, 149u8, 107u8, 75u8, 248u8, 254u8, 140u8, 16u8, 66u8, 74u8, 21u8,
         211u8, 47u8, 80u8, 242u8, 154u8, 27u8, 205u8, 128u8, 161u8, 89u8, 77u8, 36u8, 95u8, 110u8, 85u8, 48u8,
         212u8, 140u8, 211u8, 249u8, 22u8, 79u8, 200u8, 50u8, 28u8, 188u8, 52u8, 140u8, 202u8, 120u8, 68u8, 145u8,

@@ -109,7 +109,7 @@ module hulib =
     import text from std::
 
     let fg = 0
-    let mut font = patch*[] { len = 63 }
+    let font = patch*[] { len = 63 }
 
     let clear_text_line = (t: hu_textline*) ->
         t.len = 0
@@ -235,10 +235,10 @@ module hu =
     let mut headsupactive = false
     let mut chat_on = false
 
-    let mapnames = (const str)[] { dstr.hustr_e1m1, dstr.hustr_e1m2, dstr.hustr_e1m3, dstr.hustr_e1m4, dstr.hustr_e1m5, dstr.hustr_e1m6, dstr.hustr_e1m7, dstr.hustr_e1m8, dstr.hustr_e1m9, dstr.hustr_e2m1, dstr.hustr_e2m2, dstr.hustr_e2m3, dstr.hustr_e2m4, dstr.hustr_e2m5, dstr.hustr_e2m6, dstr.hustr_e2m7, dstr.hustr_e2m8, dstr.hustr_e2m9, dstr.hustr_e3m1, dstr.hustr_e3m2, dstr.hustr_e3m3, dstr.hustr_e3m4, dstr.hustr_e3m5, dstr.hustr_e3m6, dstr.hustr_e3m7, dstr.hustr_e3m8, dstr.hustr_e3m9, dstr.hustr_e4m1, dstr.hustr_e4m2, dstr.hustr_e4m3, dstr.hustr_e4m4, dstr.hustr_e4m5, dstr.hustr_e4m6, dstr.hustr_e4m7, dstr.hustr_e4m8, dstr.hustr_e4m9 }
-    let mapnames2 = (const str)[] { dstr.hustr_1, dstr.hustr_2, dstr.hustr_3, dstr.hustr_4, dstr.hustr_5, dstr.hustr_6, dstr.hustr_7, dstr.hustr_8, dstr.hustr_9, dstr.hustr_10, dstr.hustr_11, dstr.hustr_12, dstr.hustr_13, dstr.hustr_14, dstr.hustr_15, dstr.hustr_16, dstr.hustr_17, dstr.hustr_18, dstr.hustr_19, dstr.hustr_20, dstr.hustr_21, dstr.hustr_22, dstr.hustr_23, dstr.hustr_24, dstr.hustr_25, dstr.hustr_26, dstr.hustr_27, dstr.hustr_28, dstr.hustr_29, dstr.hustr_30, dstr.hustr_31, dstr.hustr_32 }
-    let mapnamesp = (const str)[] { dstr.phustr_1, dstr.phustr_2, dstr.phustr_3, dstr.phustr_4, dstr.phustr_5, dstr.phustr_6, dstr.phustr_7, dstr.phustr_8, dstr.phustr_9, dstr.phustr_10, dstr.phustr_11, dstr.phustr_12, dstr.phustr_13, dstr.phustr_14, dstr.phustr_15, dstr.phustr_16, dstr.phustr_17, dstr.phustr_18, dstr.phustr_19, dstr.phustr_20, dstr.phustr_21, dstr.phustr_22, dstr.phustr_23, dstr.phustr_24, dstr.phustr_25, dstr.phustr_26, dstr.phustr_27, dstr.phustr_28, dstr.phustr_29, dstr.phustr_30, dstr.phustr_31, dstr.phustr_32 }
-    let mapnamest = (const str)[] { dstr.thustr_1, dstr.thustr_2, dstr.thustr_3, dstr.thustr_4, dstr.thustr_5, dstr.thustr_6, dstr.thustr_7, dstr.thustr_8, dstr.thustr_9, dstr.thustr_10, dstr.thustr_11, dstr.thustr_12, dstr.thustr_13, dstr.thustr_14, dstr.thustr_15, dstr.thustr_16, dstr.thustr_17, dstr.thustr_18, dstr.thustr_19, dstr.thustr_20, dstr.thustr_21, dstr.thustr_22, dstr.thustr_23, dstr.thustr_24, dstr.thustr_25, dstr.thustr_26, dstr.thustr_27, dstr.thustr_28, dstr.thustr_29, dstr.thustr_30, dstr.thustr_31, dstr.thustr_32 }
+    let const mapnames = (const str)[] { dstr.hustr_e1m1, dstr.hustr_e1m2, dstr.hustr_e1m3, dstr.hustr_e1m4, dstr.hustr_e1m5, dstr.hustr_e1m6, dstr.hustr_e1m7, dstr.hustr_e1m8, dstr.hustr_e1m9, dstr.hustr_e2m1, dstr.hustr_e2m2, dstr.hustr_e2m3, dstr.hustr_e2m4, dstr.hustr_e2m5, dstr.hustr_e2m6, dstr.hustr_e2m7, dstr.hustr_e2m8, dstr.hustr_e2m9, dstr.hustr_e3m1, dstr.hustr_e3m2, dstr.hustr_e3m3, dstr.hustr_e3m4, dstr.hustr_e3m5, dstr.hustr_e3m6, dstr.hustr_e3m7, dstr.hustr_e3m8, dstr.hustr_e3m9, dstr.hustr_e4m1, dstr.hustr_e4m2, dstr.hustr_e4m3, dstr.hustr_e4m4, dstr.hustr_e4m5, dstr.hustr_e4m6, dstr.hustr_e4m7, dstr.hustr_e4m8, dstr.hustr_e4m9 }
+    let const mapnames2 = (const str)[] { dstr.hustr_1, dstr.hustr_2, dstr.hustr_3, dstr.hustr_4, dstr.hustr_5, dstr.hustr_6, dstr.hustr_7, dstr.hustr_8, dstr.hustr_9, dstr.hustr_10, dstr.hustr_11, dstr.hustr_12, dstr.hustr_13, dstr.hustr_14, dstr.hustr_15, dstr.hustr_16, dstr.hustr_17, dstr.hustr_18, dstr.hustr_19, dstr.hustr_20, dstr.hustr_21, dstr.hustr_22, dstr.hustr_23, dstr.hustr_24, dstr.hustr_25, dstr.hustr_26, dstr.hustr_27, dstr.hustr_28, dstr.hustr_29, dstr.hustr_30, dstr.hustr_31, dstr.hustr_32 }
+    let const mapnamesp = (const str)[] { dstr.phustr_1, dstr.phustr_2, dstr.phustr_3, dstr.phustr_4, dstr.phustr_5, dstr.phustr_6, dstr.phustr_7, dstr.phustr_8, dstr.phustr_9, dstr.phustr_10, dstr.phustr_11, dstr.phustr_12, dstr.phustr_13, dstr.phustr_14, dstr.phustr_15, dstr.phustr_16, dstr.phustr_17, dstr.phustr_18, dstr.phustr_19, dstr.phustr_20, dstr.phustr_21, dstr.phustr_22, dstr.phustr_23, dstr.phustr_24, dstr.phustr_25, dstr.phustr_26, dstr.phustr_27, dstr.phustr_28, dstr.phustr_29, dstr.phustr_30, dstr.phustr_31, dstr.phustr_32 }
+    let const mapnamest = (const str)[] { dstr.thustr_1, dstr.thustr_2, dstr.thustr_3, dstr.thustr_4, dstr.thustr_5, dstr.thustr_6, dstr.thustr_7, dstr.thustr_8, dstr.thustr_9, dstr.thustr_10, dstr.thustr_11, dstr.thustr_12, dstr.thustr_13, dstr.thustr_14, dstr.thustr_15, dstr.thustr_16, dstr.thustr_17, dstr.thustr_18, dstr.thustr_19, dstr.thustr_20, dstr.thustr_21, dstr.thustr_22, dstr.thustr_23, dstr.thustr_24, dstr.thustr_25, dstr.thustr_26, dstr.thustr_27, dstr.thustr_28, dstr.thustr_29, dstr.thustr_30, dstr.thustr_31, dstr.thustr_32 }
 
     let init = () ->
         for k in 0..fontsize do
@@ -449,30 +449,30 @@ module st =
     let mut st_armson = false
     let mut st_fragson = false
     let mut sbar = default(patch*)
-    let mut tallnum = patch*[] { len = 10 }
+    let tallnum = patch*[] { len = 10 }
     let mut tallpercent = default(patch*)
-    let mut shortnum = patch*[] { len = 10 }
-    let mut keys = patch*[] { len = 6 }
-    let mut faces = patch*[] { len = 42 }
+    let shortnum = patch*[] { len = 10 }
+    let keys = patch*[] { len = 6 }
+    let faces = patch*[] { len = 42 }
     let mut faceback = default(patch*)
     let mut armsbg = default(patch*)
-    let mut arms = patch*[] { len = 12 }
+    let arms = patch*[] { len = 12 }
     let mut w_ready = default(st_number)
     let mut w_frags = default(st_number)
     let mut w_health = default(st_percent)
     let mut w_armsbg = default(st_binicon)
-    let mut w_arms = st_multicon[] { len = 6 }
+    let w_arms = st_multicon[] { len = 6 }
     let mut w_faces = default(st_multicon)
-    let mut w_keyboxes = st_multicon[] { len = 3 }
+    let w_keyboxes = st_multicon[] { len = 3 }
     let mut w_armor = default(st_percent)
-    let mut w_ammo = st_number[] { len = 4 }
-    let mut w_maxammo = st_number[] { len = 4 }
+    let w_ammo = st_number[] { len = 4 }
+    let w_maxammo = st_number[] { len = 4 }
     let mut st_fragscount = 0
     let mut st_oldhealth = -1
-    let mut oldweaponsowned = bool[] { len = 9 }
+    let oldweaponsowned = bool[] { len = 9 }
     let mut st_facecount = 0
     let mut st_faceindex = 0
-    let mut keyboxes = i32[] { len = 3 }
+    let keyboxes = i32[] { len = 3 }
     let mut st_randomnumber = 0
     let mut largeammo = 1994
     let mut st_palette = 0
@@ -492,7 +492,7 @@ module st =
     let mut cheat_ammonokey = default(cheatseq)
     let mut cheat_noclip = default(cheatseq)
     let mut cheat_commercial_noclip = default(cheatseq)
-    let mut cheat_powerup = cheatseq[] { len = 7 }
+    let cheat_powerup = cheatseq[] { len = 7 }
     let mut cheat_clev = default(cheatseq)
     let mut cheat_mypos = default(cheatseq)
 

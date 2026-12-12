@@ -1369,7 +1369,7 @@ module mt =
     let nummobjtypes = 137
 
 module info =
-    let sprnames = (const str)[] {
+    let const sprnames = (const str)[] {
         "TROO", "SHTG", "PUNG", "PISG", "PISF", "SHTF", "SHT2", "CHGG", "CHGF", "MISG", "MISF", "SAWG",
         "PLSG", "PLSF", "BFGG", "BFGF", "BLUD", "PUFF", "BAL1", "BAL2", "PLSS", "PLSE", "MISL", "BFS1",
         "BFE1", "BFE2", "TFOG", "IFOG", "PLAY", "POSS", "SPOS", "VILE", "FIRE", "FATB", "FBXP", "SKEL",
@@ -1384,7 +1384,7 @@ module info =
         "HDB6", "POB1", "POB2", "BRS1", "TLMP", "TLP2"
     }
 
-    let mut states = state[] {
+    let states = state[] {
         state { sprite = spr.troo, frame = 0, tics = -1, action = actionf.nil, nextstate = sn.null, misc1 = 0, misc2 = 0 },
         state { sprite = spr.shtg, frame = 4, tics = 0, action = actionf.a_light0, nextstate = sn.null, misc1 = 0, misc2 = 0 },
         state { sprite = spr.pung, frame = 0, tics = 1, action = actionf.a_weaponready, nextstate = sn.punch, misc1 = 0, misc2 = 0 },
@@ -2354,7 +2354,7 @@ module info =
         state { sprite = spr.tlp2, frame = 32771, tics = 4, action = actionf.nil, nextstate = sn.tech2lamp, misc1 = 0, misc2 = 0 }
     }
 
-    let mut mobjinfo = mobjinfo[] {
+    let mobjinfo = mobjinfo[] {
         mobjinfo {
             doomednum = -1,
             spawnstate = sn.play,
