@@ -148,6 +148,13 @@ module z =
         | none -> void()
         data
 
+    private let level_request = (ctx: any*, size: usize, align: usize) ->
+        some(malloc((i64) size, pu.level, none(any*?*)))
+    private let level_release = (ctx: any*, p: any*) -> zfree(p)
+    private let const level_ops = allocator_ops { request = level_request, release = level_release }
+    // Memory tagged pu.level, freed together by free_tags.
+    let level = allocator { ops = some(&level_ops) }
+
     private let block_of = (p: any*) ->
         let b = (memblock*) ((u8*) p - header)
         if b.id != zoneid then i.fatal("Z_Free: freed a pointer without ZONEID")
