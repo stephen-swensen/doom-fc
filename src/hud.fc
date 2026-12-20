@@ -67,7 +67,7 @@ module cheat =
             + ((a & 16) >> 1) + (a & 32) + ((a & 64) >> 5) + ((a & 128) >> 7)
 
     let make = (seq: const u8[]) ->
-        let buf = alloc(u8, seq.len)!
+        let buf = alloc(u8[seq.len])!
         for k in 0..seq.len do *(buf + k) = seq[k]
         cheatseq { sequence = buf, p = -1 }
 

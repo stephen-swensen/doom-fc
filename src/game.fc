@@ -627,7 +627,7 @@ module g =
         let buf = match savebuffer with
         | some(b) -> b
         | none ->
-            let b = alloc(u8, (i64) savegamesize + 0x10000)!
+            let b = alloc(u8[(i64) savegamesize + 0x10000])!
             savebuffer = some(b)
             b
         p.save_p = buf
@@ -762,7 +762,7 @@ module g =
         let mut maxsize = 0x20000
         let k = argv.check_parm("-maxdemo")
         if k != 0 && k < argv.count() - 1 then maxsize = argv.int_after(k) * 1024
-        demobuffer = alloc(u8, (i64) maxsize)!
+        demobuffer = alloc(u8[(i64) maxsize])!
         demoend = demobuffer + maxsize
         ds.demorecording = true
 

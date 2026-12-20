@@ -98,7 +98,7 @@ Doom's C files call each other in every direction, so:
   for NUL-padded names, the little-endian `mem.rd_*`).
   `iabs` is `fx.iabs`, and `name8_eq` is `w.name8_eq`. File I/O, the
   environment, exit and ASCII case use std `io`/`sys`/`text`. Heap memory
-  uses `alloc(T, n)!`/`free`, and a zeroed struct is `*p = default(T)`.
+  uses `alloc(T[n])!`/`free`, and a zeroed struct is `*p = default(T)`.
   Numeric command-line values go through `argv.int_after`, which is a
   fatal error on a bad value.
 - **A pointer that can be absent is `T*?`; a raw `T*` is always valid**

@@ -130,7 +130,7 @@ module z =
     // A zeroed block of size bytes. An owner (user) is a pointer that
     // Z_Free clears; purgable blocks need one.
     let malloc = (size: i64, tag: i32, user: (any*?)*?) ->
-        let raw = alloc(u8, size + (i64) header + overread_pad)!
+        let raw = alloc(u8[size + (i64) header + overread_pad])!
         let b = (memblock*) raw
         b.size = size
         b.user = user

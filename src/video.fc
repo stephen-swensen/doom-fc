@@ -75,8 +75,8 @@ module v =
         sw = basew * n
         sh = baseh * hy
         for k in 0..5 do
-            screens[k] = alloc(u8, (i64) sw * sh)!
-            lights[k] = alloc(u8, (i64) sw * sh)!
+            screens[k] = alloc(u8[(i64) sw * sh])!
+            lights[k] = alloc(u8[(i64) sw * sh])!
             mem.memset((any*) lights[k], (i32) full_light, (i64) sw * sh)
 
     let mark_rect = (x: i32, y: i32, width: i32, height: i32) ->
