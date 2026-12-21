@@ -32,9 +32,10 @@ this order (the same scheme as wolf-fc):
 3. the install location, `$(PREFIX)/share/doom-fc/data`
 
 Within that directory doom-fc looks for linuxdoom's IWAD names, upper or
-lower case, in linuxdoom's order: `doom2f.wad`, `doom2.wad`, `plutonia.wad`,
-`tnt.wad`, `doomu.wad`, `doom.wad`, `doom1.wad`. With both DOOM and DOOM II
-installed, DOOM II wins. Use `-doom1` (or `-iwad DOOM.WAD`) for Ultimate DOOM.
+lower case: `doomu.wad`, `doom.wad`, `doom1.wad`, then `doom2f.wad`,
+`doom2.wad`, `plutonia.wad`, `tnt.wad`. With both DOOM and DOOM II installed,
+DOOM wins (in linuxdoom, DOOM II does). Use `-doom2` (or `-iwad DOOM2.WAD`)
+for DOOM II.
 
 ## Build and run
 
@@ -42,8 +43,9 @@ Needs `fcc` on `PATH` (install from `../fc-lang`) and SDL2 (`libsdl2-dev`).
 
 ```sh
 make                 # build/<os>/doom-fc
-./run.sh             # build if needed, then run
-./run.sh -doom1      # Ultimate DOOM instead of DOOM II
+./run.sh             # build if needed, then run (DOOM, fullscreen)
+./run.sh -doom2      # DOOM II instead of DOOM
+./run.sh -windowed   # start in a window
 make check           # regression suite (headless)
 make native          # fcc --native build: sub-second compiles, slower code
 make install         # binary + ./data/*.WAD under $(PREFIX)
@@ -85,8 +87,8 @@ II), `-skill N`, `-episode N`, `-nomonsters`, `-respawn`, `-fast`,
 | option | |
 |---|---|
 | `-iwad file` | pick the IWAD (a path, or a name in the data directory) |
-| `-doom1` | prefer DOOM / Ultimate DOOM over DOOM II |
-| `-fullscreen` | start fullscreen |
+| `-doom1`, `-doom2` | which game to prefer when both are installed (default `-doom1`) |
+| `-fullscreen`, `-windowed` | start fullscreen (the default) or in a window |
 | `-nosound`, `-nomusic` | silence |
 | `-pitchshift` | linuxdoom's random sound pitch (DOS v1.9 plays sounds unshifted, which is the default) |
 | `-nomouse`, `-mousemove` | see Controls |
@@ -427,6 +429,8 @@ included. These are the deliberate exceptions:
   thinker but frees it with the rest of the level, so those reads see the
   mobj as it was removed. Handing it back to the heap at once would make
   them depend on the heap's layout.
+- **DOOM is the default game, and it starts fullscreen.** linuxdoom prefers
+  DOOM II when both are installed. `-doom2` and `-windowed` choose otherwise.
 - **Not ported:** network games (`d_net` is single player only), the
   multiplayer chat widgets, and the co-op/deathmatch intermission tallies.
   Screenshots are PNG, not PCX. Savegames are not interchangeable with DOS

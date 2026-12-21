@@ -439,20 +439,23 @@ module d =
             return
         let modes = gmode[] { gmode.commercial, gmode.commercial, gmode.commercial, gmode.commercial,
                             gmode.retail, gmode.registered, gmode.shareware }
-        // -doom1 / -doom2 pick between installed IWADs
-        let prefer1 = argv.check_parm("-doom1") != 0 || argv.check_parm("-doom") != 0
+        // DOOM is preferred unless -doom2 is given (linuxdoom preferred
+        // DOOM II). The second pass takes the other game if the preferred
+        // one isn't installed.
+        let prefer2 = argv.check_parm("-doom2") != 0
         let mut done = false
-        for k in 0..iwad_names.len do
-            let skip = prefer1 && modes[k] == gmode.commercial
-            if !done && !skip then
-                match find_in(dir, iwad_names[k]) with
-                | some(pth) ->
-                    ds.gamemode = modes[k]
-                    misc.iwad_name = alloc("%s{iwad_names[k]}")!
-                    add_file(pth)
-                    free(pth)
-                    done = true
-                | none -> void()
+        for pass in 0..2 do
+            let want2 = prefer2 == (pass == 0)
+            for k in 0..iwad_names.len do
+                if !done && (modes[k] == gmode.commercial) == want2 then
+                    match find_in(dir, iwad_names[k]) with
+                    | some(pth) ->
+                        ds.gamemode = modes[k]
+                        misc.iwad_name = alloc("%s{iwad_names[k]}")!
+                        add_file(pth)
+                        free(pth)
+                        done = true
+                    | none -> void()
         if !done then
             ds.gamemode = gmode.indetermined
             i.fatal(alloca("Game mode indeterminate: no IWAD (doom2.wad, doom.wad, doom1.wad, ...) found in %s{dir}. Copy your IWADs there or set DOOM_FC_DATA_DIR."))

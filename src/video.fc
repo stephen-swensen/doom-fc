@@ -349,9 +349,9 @@ module iv =
             if sdl2.init(sdl2.init_video) != 0 then
                 i.fatal(alloca("SDL_Init failed: %s{(const str) sdl2.get_error()}"))
             ignore sdl2.set_hint(c"SDL_RENDER_SCALE_QUALITY", c"linear")
+            fullscreen = argv.check_parm("-windowed") == 0
             let flags = sdl2.window_resizable | sdl2.window_allow_highdpi
-                | (if argv.check_parm("-fullscreen") > 0 then sdl2.window_fullscreen_desktop else 0u32)
-            fullscreen = argv.check_parm("-fullscreen") > 0
+                | (if fullscreen then sdl2.window_fullscreen_desktop else 0u32)
             let win = sdl2.create_window(c"doom-fc", sdl2.pos_centered, sdl2.pos_centered, 960, 720, flags)
             if win.is_none then i.fatal("SDL_CreateWindow failed")
             window = win!

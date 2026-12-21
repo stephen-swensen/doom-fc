@@ -47,6 +47,15 @@ trace_md5() {    # args...
 }
 
 # ----------------------------------------------------------------------
+section "default game"
+if have DOOM.WAD && have DOOM2.WAD; then
+    assert_contains "DOOM without a flag" "$(run -quitat 1 | grep Startup)" "DOOM"
+    assert_contains "DOOM II with -doom2" "$(run -doom2 -quitat 1)" "DOOM 2: Hell on Earth"
+else
+    skp "needs DOOM.WAD and DOOM2.WAD"
+fi
+
+# ----------------------------------------------------------------------
 section "demo sync: Ultimate DOOM (end state recorded from linuxdoom-1.10)"
 if have DOOM.WAD; then
     declare -A END1=(
