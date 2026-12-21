@@ -91,7 +91,7 @@ module d =
         if ds.gamestate == gs.level && ds.gametic != 0 then hu.drawer()
         // clean up border stuff
         if some(ds.gamestate) != oldgamestate && ds.gamestate != gs.level then
-            iv.set_palette(w.cache_lump_name("PLAYPAL", pu.cache))
+            iv.set_palette(w.cache_lump_name("PLAYPAL"))
         // see if the border needs to be initially drawn
         if ds.gamestate == gs.level && oldgamestate != some(gs.level) then
             viewactivestate = false    // view was not active

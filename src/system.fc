@@ -86,115 +86,45 @@ module i =
     let sleep_ms = (ms: i32) -> sdl2.delay((u32) ms)
 
 // ------------------------------------------------------------------
-// z_zone. The original manages one big block with a rover; here each
-// allocation is its own calloc'd chunk on a doubly linked list, which keeps
-// the parts the engine depends on: purge tags (Z_FreeTags at level change),
-// owner back-pointers that get cleared on free, and Z_ChangeTag.
+// z_zone. The original's zone tags each block with a purge level, and
+// Z_FreeTags frees a level's blocks together when the next one is set up.
+// Here a level's memory (the map data, thinkers and mobjs) is an arena,
+// reset by setup_level. The zone's other blocks, the lump cache and
+// texture composites, are kept for the whole session (this port never
+// purges), so they are plain heap memory.
 // ------------------------------------------------------------------
 
-struct memblock =
-    size: i64
-    user: (any*?)*?    // the owner's pointer, cleared when the block is freed
-    tag: i32
-    id: i32
-    next: memblock*?
-    prev: memblock*?
-    pad: i64
-
-module pu =
-    let static = 1
-    let sound = 2
-    let music = 3
-    let dave = 4
-    let level = 50
-    let levspec = 51
-    let purgelevel = 100
-    let cache = 101
-
 module z =
-    let zoneid = 0x1d4a11
-    let header = 48
+    import arena from std::memory
 
-    let mut blocklist = none(memblock*)
+    private let mut level_arena = default(arena*)
 
-    let init = () -> void()
+    // Memory for the level being played, freed by free_level.
+    let mut level = heap
 
-    // Every block carries 128 zeroed bytes past its end. The column
-    // drawers wrap the texel index with & 127, so a texture shorter than
-    // 128 rows (the "tutti-frutti" case) reads up to 127 bytes past its
-    // column, which for the last column of a lump is past the lump. In the
-    // original's single zone that read landed in a neighbouring block; here
-    // it stays inside this one.
+    let init = () ->
+        level_arena = arena.make(1048576)
+        level = arena.allocator(level_arena)
+
+    // Frees everything allocated from level. Every pointer into it dangles.
+    let free_level = () -> arena.reset(level_arena)
+
+    // Every block the drawers read carries 128 zeroed bytes past its end.
+    // The column drawers wrap the texel index with & 127, so a texture
+    // shorter than 128 rows (the "tutti-frutti" case) reads up to 127 bytes
+    // past its column, which for the last column of a lump is past the lump.
+    // In the original's single zone that read landed in a neighbouring
+    // block; here it stays inside this one.
     let overread_pad = 128i64
 
-    // A zeroed block of size bytes. An owner (user) is a pointer that
-    // Z_Free clears; purgable blocks need one.
-    let malloc = (size: i64, tag: i32, user: (any*?)*?) ->
-        let raw = alloc(u8[size + (i64) header + overread_pad])!
-        let b = (memblock*) raw
-        b.size = size
-        b.user = user
-        b.tag = tag
-        b.id = zoneid
-        b.prev = none(memblock*)
-        b.next = blocklist
-        match blocklist with
-        | some(head) -> head.prev = some(b)
-        | none -> void()
-        blocklist = some(b)
-        let data = (any*) (raw + header)
-        match user with
-        | some(owner) -> *owner = some(data)
-        | none -> void()
-        data
-
-    private let level_request = (ctx: any*, size: usize, align: usize) ->
-        some(malloc((i64) size, pu.level, none(any*?*)))
-    private let level_release = (ctx: any*, p: any*) -> zfree(p)
-    private let const level_ops = allocator_ops { request = level_request, release = level_release }
-    // Memory tagged pu.level, freed together by free_tags.
-    let level = allocator { ops = some(&level_ops) }
-
-    private let block_of = (p: any*) ->
-        let b = (memblock*) ((u8*) p - header)
-        if b.id != zoneid then i.fatal("Z_Free: freed a pointer without ZONEID")
-        b
-
-    let zfree = (p: any*) ->
-        let b = block_of(p)
-        match b.user with
-        | some(owner) -> *owner = none(any*)
-        | none -> void()
-        match b.prev with
-        | some(prev) -> prev.next = b.next
-        | none -> blocklist = b.next
-        match b.next with
-        | some(next) -> next.prev = b.prev
-        | none -> void()
-        b.id = 0
-        free(b)
-
-    let free_tags = (lowtag: i32, hightag: i32) ->
-        let mut cur = blocklist
-        loop
-            let b = match cur with
-            | some(blk) -> blk
-            | none -> break
-            let next = b.next
-            if b.tag >= lowtag && b.tag <= hightag then
-                zfree((any*) ((u8*) b + header))
-            cur = next
-
-    let change_tag = (p: any*, tag: i32) ->
-        let b = block_of(p)
-        if tag >= pu.purgelevel && b.user.is_none then
-            i.fatal("Z_ChangeTag: an owner is required for purgable blocks")
-        b.tag = tag
+    // size zeroed bytes from the heap, kept for the session, with the pad
+    // after them.
+    let padded = (size: i32) -> alloc(u8[(i64) size + overread_pad])!
 
 // ------------------------------------------------------------------
 // w_wad. WAD files are read whole into memory at startup; a cached lump is
 // a separately allocated (and therefore aligned) copy, like the original's
-// zone-cached lumps.
+// zone-cached lumps, kept for the session.
 // ------------------------------------------------------------------
 
 struct lumpinfo =
@@ -306,20 +236,25 @@ module w =
         mem.memcpy(dest, (const any*) (files[li.file].ptr + li.position), (i64) li.size)
 
     // W_CacheLumpNum: the lump's bytes, loaded once and kept.
-    let cache_lump_num = (lump: i32, tag: i32) ->
+    let cache_lump_num = (lump: i32) ->
         if lump >= numlumps || lump < 0 then i.fatal(alloca("W_CacheLumpNum: %d{lump} >= numlumps"))
         match lumpcache[lump] with
-        | some(cached) ->
-            if tag < pu.purgelevel then z.change_tag(cached, tag)
-            (u8*) cached
+        | some(cached) -> (u8*) cached
         | none ->
-            let p = z.malloc((i64) lumpinfo[lump].size, tag, some(&lumpcache[lump]))
-            read_lump(lump, p)
-            (u8*) p
+            let p = z.padded(lumpinfo[lump].size)
+            read_lump(lump, (any*) p)
+            lumpcache[lump] = some((any*) p)
+            p
 
-    let cache_lump_name = (name: const str, tag: i32) ->
-        cache_lump_num(get_num_for_name(name), tag)
+    let cache_lump_name = (name: const str) ->
+        cache_lump_num(get_num_for_name(name))
+
+    // A copy of the lump in memory from mem.
+    let load_lump = (lump: i32, mem: allocator) ->
+        let p = alloc(u8[lump_length(lump)], mem)!
+        read_lump(lump, (any*) p)
+        p
 
     // The cached lump as a byte slice.
     let lump_bytes = (lump: i32) ->
-        const u8[] { ptr = cache_lump_num(lump, pu.static), len = lumpinfo[lump].size }
+        const u8[] { ptr = cache_lump_num(lump), len = lumpinfo[lump].size }

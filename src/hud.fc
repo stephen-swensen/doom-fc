@@ -243,7 +243,7 @@ module hu =
     let init = () ->
         for k in 0..fontsize do
             let name = "STCFN%03d{(i32) fontstart + k}"
-            hulib.font[k] = (patch*) w.cache_lump_name(name, pu.static)
+            hulib.font[k] = (patch*) w.cache_lump_name(name)
 
     let stop = () -> headsupactive = false
 
@@ -305,7 +305,7 @@ module stlib =
 
     let mut sttminus = default(patch*)
 
-    let init = () -> sttminus = (patch*) w.cache_lump_name("STTMINUS", pu.static)
+    let init = () -> sttminus = (patch*) w.cache_lump_name("STTMINUS")
 
     let init_num = (n: st_number*, x: i32, y: i32, pl: patch**, num: i32*, on: bool*, width: i32) ->
         n.x = x
@@ -781,7 +781,7 @@ module st =
             palette = 0
         if palette != st_palette then
             st_palette = palette
-            let pal = w.cache_lump_num(lu_palette, pu.cache) + palette * 768
+            let pal = w.cache_lump_num(lu_palette) + palette * 768
             iv.set_palette(pal)
 
     let draw_widgets = (refresh: bool) ->
@@ -908,7 +908,7 @@ module st =
 
     let stop = () ->
         if st_stopped then return
-        iv.set_palette(w.cache_lump_num(lu_palette, pu.cache))
+        iv.set_palette(w.cache_lump_num(lu_palette))
         st_stopped = true
 
     let init = () ->

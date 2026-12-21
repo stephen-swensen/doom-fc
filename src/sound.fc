@@ -116,7 +116,7 @@ module isnd =
         let lump = if w.check_num_for_name(name) == -1 then w.get_num_for_name("dspistol")
                    else w.get_num_for_name(name)
         let size = w.lump_length(lump)
-        let raw = w.cache_lump_num(lump, pu.static)
+        let raw = w.cache_lump_num(lump)
         let rate = (i32) mem.rd_u16(raw + 2)
         let mut len = mem.rd_i32(raw + 4)
         if len > size - 8 || len <= 0 then len = size - 8
@@ -589,7 +589,7 @@ module snd =
         if music.lumpnum == 0 then
             music.lumpnum = w.get_num_for_name(alloca("d_%s{music.name}"))
         // load & register it
-        music.data = u8[] { ptr = w.cache_lump_num(music.lumpnum, pu.music), len = w.lump_length(music.lumpnum) }
+        music.data = u8[] { ptr = w.cache_lump_num(music.lumpnum), len = w.lump_length(music.lumpnum) }
         isnd.music_play(music.data, looping)
         mus_playing = musicnum
 

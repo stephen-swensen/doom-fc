@@ -795,7 +795,7 @@ module g =
             | none -> i.fatal(alloca("Demo %s{defdemoname} not found"))
             | some(buf) -> demobuffer = buf.ptr
         else
-            demobuffer = w.cache_lump_num(lump, pu.static)
+            demobuffer = w.cache_lump_num(lump)
         demo_p = demobuffer
         let rd = () ->
             let b = (i32) *demo_p

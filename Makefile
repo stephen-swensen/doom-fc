@@ -46,7 +46,7 @@ ifeq ($(strip $(FCC_STDLIB)),)
 else
     STDLIB_DIR  := $(FCC_STDLIB)
 endif
-SRCS_STDLIB := $(addprefix $(STDLIB_DIR)/,io.fc text.fc sys.fc math.fc)
+SRCS_STDLIB := $(addprefix $(STDLIB_DIR)/,io.fc text.fc sys.fc math.fc memory.fc)
 
 .PHONY: all dev native clean install uninstall check help print-bin FORCE
 

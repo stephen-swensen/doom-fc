@@ -187,13 +187,13 @@ module v =
 
     // Patch lookup by lump name, cached.
     let patch_named = (name: const str) ->
-        (const patch*) w.cache_lump_name(name, pu.cache)
+        (const patch*) w.cache_lump_name(name)
 
     let patch_named_mut = (name: const str) ->
-        (patch*) w.cache_lump_name(name, pu.static)
+        (patch*) w.cache_lump_name(name)
 
     let patch_num = (lump: i32) ->
-        (const patch*) w.cache_lump_num(lump, pu.cache)
+        (const patch*) w.cache_lump_num(lump)
 
 // i_video: SDL2 window + input
 module iv =
@@ -405,7 +405,7 @@ module iv =
     // for light fraction f. That is the palette entry itself at full
     // light, and a is fitted from the two palettes, so any PLAYPAL works.
     let set_palette = (pal: const u8*) ->
-        let base = w.cache_lump_name("PLAYPAL", pu.cache)
+        let base = w.cache_lump_name("PLAYPAL")
         let slope = f64[] { len = 3 }
         for c in 0..3 do
             let mut mx = 0.0

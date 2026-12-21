@@ -131,7 +131,7 @@ module f =
 
     let text_write = () ->
         // erase the entire screen to a tiled background
-        v.fill_flat(0, 0, 320, 200, 0, w.cache_lump_name(finaleflat, pu.cache))
+        v.fill_flat(0, 0, 320, 200, 0, w.cache_lump_name(finaleflat))
         v.mark_rect(0, 0, 320, 200)
         // draw some of the text onto the screen
         let mut cx = 10
@@ -284,8 +284,8 @@ module f =
         v.draw_patch_column(x, 0, 0, pt, col)
 
     let bunny_scroll = () ->
-        let p1 = (const patch*) w.cache_lump_name("PFUB2", pu.level)
-        let p2 = (const patch*) w.cache_lump_name("PFUB1", pu.level)
+        let p1 = (const patch*) w.cache_lump_name("PFUB2")
+        let p2 = (const patch*) w.cache_lump_name("PFUB1")
         v.mark_rect(0, 0, 320, 200)
         let mut scrolled = 320 - (finalecount - 230) / 2
         if scrolled > 320 then scrolled = 320

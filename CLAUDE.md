@@ -108,8 +108,8 @@ Doom's C files call each other in every direction, so:
   `mo`/`attacker`, `pspdef.state`, sector `specialdata` (a `thinker*?`),
   `soundtarget` and `thinglist`, line/seg `backsector`, `p.linetarget`,
   the active plat/ceiling slots, the renderer's drawseg clips, vissprite
-  `colormap` (none = fuzz) and `fixedcolormap`, and the zone's owner
-  slots (`w.lumpcache`, `r.texturecomposite`). Where linuxdoom tests a
+  `colormap` (none = fuzz) and `fixedcolormap`, and the caches' slots
+  (`w.lumpcache`, `r.texturecomposite`). Where linuxdoom tests a
   pointer, `match` it; where it dereferences unchecked, use `!`, which
   aborts with the line where C would crash. `mobj.state` is never null (a
   mobj removed through S_NULL keeps `&states[S_NULL]`). Savegames store

@@ -145,12 +145,12 @@ module p =
         loop
             if cur == cap then break
             if cur.function == thinkf.removed then
-                // Unlinked but not freed: the block stays until the level's
-                // Z_FreeTags. linuxdoom leaves pointers to removed mobjs
+                // Unlinked but not freed: it goes with the rest of the
+                // level's memory. linuxdoom leaves pointers to removed mobjs
                 // (target, tracer, attacker) that the playsim goes on
                 // reading, and its zone keeps a freed block's contents until
-                // the block is reused. Handed back to the heap here, what
-                // they read would depend on the heap's layout.
+                // the block is reused. Freed here, what they read would
+                // depend on what reused the memory.
                 cur.next.prev = cur.prev
                 cur.prev.next = cur.next
                 cur = cur.next
@@ -3518,12 +3518,10 @@ module p =
     // p_lights
     // ==================================================================
 
-    let alloc_thinker = (size: i64, kind: thinkf) ->
-        let th = (thinker*) z.malloc(size, pu.levspec, none(any*?*))
-        mem.memset((any*) th, 0, size)
+    // Runs th, the thinker a special starts with, as kind from the next tic.
+    let start_thinker = (th: thinker*, kind: thinkf) ->
         add_thinker(th)
         th.function = kind
-        th
 
     let t_fire_flicker = (flick: fireflicker*) ->
         flick.count = flick.count - 1
@@ -3537,7 +3535,8 @@ module p =
         // Note that we are resetting sector attributes. Nothing special
         // about it during gameplay.
         sector.special = 0
-        let flick = (fireflicker*) alloc_thinker(size_of(fireflicker), thinkf.fire_flicker)
+        let flick = alloc(fireflicker, z.level)!
+        start_thinker(&flick.thinker, thinkf.fire_flicker)
         flick.sector = sector
         flick.maxlight = sector.lightlevel
         flick.minlight = find_min_surrounding_light(sector, sector.lightlevel) + 16
@@ -3559,7 +3558,8 @@ module p =
     let spawn_light_flash = (sector: sector*) ->
         // nothing special about it during gameplay
         sector.special = 0
-        let flash = (lightflash*) alloc_thinker(size_of(lightflash), thinkf.light_flash)
+        let flash = alloc(lightflash, z.level)!
+        start_thinker(&flash.thinker, thinkf.light_flash)
         flash.sector = sector
         flash.maxlight = sector.lightlevel
         flash.minlight = find_min_surrounding_light(sector, sector.lightlevel)
@@ -3578,7 +3578,8 @@ module p =
             flash.count = flash.darktime
 
     let spawn_strobe_flash = (sector: sector*, fast_or_slow: i32, in_sync: i32) ->
-        let flash = (strobe*) alloc_thinker(size_of(strobe), thinkf.strobe_flash)
+        let flash = alloc(strobe, z.level)!
+        start_thinker(&flash.thinker, thinkf.strobe_flash)
         flash.sector = sector
         flash.darktime = fast_or_slow
         flash.brighttime = strobebright
@@ -3647,7 +3648,8 @@ module p =
                 g.direction = -1
 
     let spawn_glowing_light = (sector: sector*) ->
-        let g = (glow*) alloc_thinker(size_of(glow), thinkf.glow)
+        let g = alloc(glow, z.level)!
+        start_thinker(&g.thinker, thinkf.glow)
         g.sector = sector
         g.minlight = find_min_surrounding_light(sector, sector.lightlevel)
         g.maxlight = sector.lightlevel
@@ -3709,7 +3711,8 @@ module p =
             if sec.specialdata.is_some then continue
             // Find lowest & highest floors around sector
             rtn = 1
-            let pl = (plat*) alloc_thinker(size_of(plat), thinkf.plat_raise)
+            let pl = alloc(plat, z.level)!
+            start_thinker(&pl.thinker, thinkf.plat_raise)
             pl.type = type
             pl.sector = sec
             pl.sector.specialdata = some(&pl.thinker)
@@ -3848,7 +3851,8 @@ module p =
             if sec.specialdata.is_some then continue
             // new door thinker
             rtn = 1
-            let cl = (ceiling*) alloc_thinker(size_of(ceiling), thinkf.move_ceiling)
+            let cl = alloc(ceiling, z.level)!
+            start_thinker(&cl.thinker, thinkf.move_ceiling)
             sec.specialdata = some(&cl.thinker)
             cl.sector = sec
             cl.crush = false
@@ -4017,7 +4021,8 @@ module p =
             if sec.specialdata.is_some then continue
             // new door thinker
             rtn = 1
-            let door = (vldoor*) alloc_thinker(size_of(vldoor), thinkf.vertical_door)
+            let door = alloc(vldoor, z.level)!
+            start_thinker(&door.thinker, thinkf.vertical_door)
             sec.specialdata = some(&door.thinker)
             door.sector = sec
             door.type = type
@@ -4087,7 +4092,8 @@ module p =
         if sp == 117 || sp == 118 then snd.start_sound(org, sfx.bdopn)    // BLAZING DOOR RAISE/OPEN
         else snd.start_sound(org, sfx.doropn)    // NORMAL DOOR SOUND
         // new door thinker
-        let door = (vldoor*) alloc_thinker(size_of(vldoor), thinkf.vertical_door)
+        let door = alloc(vldoor, z.level)!
+        start_thinker(&door.thinker, thinkf.vertical_door)
         sec.specialdata = some(&door.thinker)
         door.sector = sec
         door.direction = 1
@@ -4113,7 +4119,8 @@ module p =
 
     // Spawn a door that closes after 30 seconds
     let spawn_door_close_in30 = (sec: sector*) ->
-        let door = (vldoor*) alloc_thinker(size_of(vldoor), thinkf.vertical_door)
+        let door = alloc(vldoor, z.level)!
+        start_thinker(&door.thinker, thinkf.vertical_door)
         sec.specialdata = some(&door.thinker)
         sec.special = 0
         door.sector = sec
@@ -4124,7 +4131,8 @@ module p =
 
     // Spawn a door that opens after 5 minutes
     let spawn_door_raise_in5_mins = (sec: sector*, secnum: i32) ->
-        let door = (vldoor*) alloc_thinker(size_of(vldoor), thinkf.vertical_door)
+        let door = alloc(vldoor, z.level)!
+        start_thinker(&door.thinker, thinkf.vertical_door)
         sec.specialdata = some(&door.thinker)
         sec.special = 0
         door.sector = sec
@@ -4242,7 +4250,8 @@ module p =
             if sec.specialdata.is_some then continue
             // new floor thinker
             rtn = 1
-            let floor = (floormove*) alloc_thinker(size_of(floormove), thinkf.move_floor)
+            let floor = alloc(floormove, z.level)!
+            start_thinker(&floor.thinker, thinkf.move_floor)
             sec.specialdata = some(&floor.thinker)
             floor.type = floortype
             floor.crush = false
@@ -4352,7 +4361,8 @@ module p =
             if sec.specialdata.is_some then continue
             // new floor thinker
             rtn = 1
-            let mut floor = (floormove*) alloc_thinker(size_of(floormove), thinkf.move_floor)
+            let mut floor = alloc(floormove, z.level)!
+            start_thinker(&floor.thinker, thinkf.move_floor)
             sec.specialdata = some(&floor.thinker)
             floor.direction = 1
             floor.sector = sec
@@ -4381,7 +4391,8 @@ module p =
                                     if tsec.specialdata.is_none then
                                         sec = tsec
                                         secnum = newsecnum
-                                        floor = (floormove*) alloc_thinker(size_of(floormove), thinkf.move_floor)
+                                        floor = alloc(floormove, z.level)!
+                                        start_thinker(&floor.thinker, thinkf.move_floor)
                                         sec.specialdata = some(&floor.thinker)
                                         floor.direction = 1
                                         floor.sector = sec
@@ -4874,7 +4885,8 @@ module p =
                 if (lk.flags & ml.twosided) == 0 || lk.backsector == some(s1) then continue
                 let s3 = lk.backsector!
                 // Spawn rising slime
-                let mut floor = (floormove*) alloc_thinker(size_of(floormove), thinkf.move_floor)
+                let mut floor = alloc(floormove, z.level)!
+                start_thinker(&floor.thinker, thinkf.move_floor)
                 s2.specialdata = some(&floor.thinker)
                 floor.type = floor_type.donut_raise
                 floor.crush = false
@@ -4885,7 +4897,8 @@ module p =
                 floor.newspecial = 0
                 floor.floordestheight = s3.floorheight
                 // Spawn lowering donut-hole
-                floor = (floormove*) alloc_thinker(size_of(floormove), thinkf.move_floor)
+                floor = alloc(floormove, z.level)!
+                start_thinker(&floor.thinker, thinkf.move_floor)
                 s1.specialdata = some(&floor.thinker)
                 floor.type = floor_type.lower_floor
                 floor.crush = false
@@ -5134,17 +5147,16 @@ module p =
     let load_vertexes = (lump: i32) ->
         r.numvertexes = w.lump_length(lump) / 4
         r.vertexes = alloc(vertex[] { len = r.numvertexes }, z.level)!
-        let data = w.cache_lump_num(lump, pu.static)
+        let data = w.load_lump(lump, z.level)
         for k in 0..r.numvertexes do
             let ml0 = data + k * 4
             r.vertexes[k].x = (i32) mem.rd_i16(ml0) << 16
             r.vertexes[k].y = (i32) mem.rd_i16(ml0 + 2) << 16
-        z.zfree((any*) data)
 
     let load_segs = (lump: i32) ->
         r.numsegs = w.lump_length(lump) / 12
         r.segs = alloc(seg[] { len = r.numsegs }, z.level)!
-        let data = w.cache_lump_num(lump, pu.static)
+        let data = w.load_lump(lump, z.level)
         for k in 0..r.numsegs do
             let ml0 = data + k * 12
             let li = &r.segs[k]
@@ -5160,22 +5172,20 @@ module p =
             li.frontsector = r.sides[ldef.sidenum[side]].sector
             let twosided = (ldef.flags & ml.twosided) != 0
             li.backsector = if twosided then some(r.sides[ldef.sidenum[side ^ 1]].sector) else none(sector*)
-        z.zfree((any*) data)
 
     let load_subsectors = (lump: i32) ->
         r.numsubsectors = w.lump_length(lump) / 4
         r.subsectors = alloc(subsector[] { len = r.numsubsectors }, z.level)!
-        let data = w.cache_lump_num(lump, pu.static)
+        let data = w.load_lump(lump, z.level)
         for k in 0..r.numsubsectors do
             let ms = data + k * 4
             r.subsectors[k].numlines = (i32) mem.rd_i16(ms)
             r.subsectors[k].firstline = (i32) mem.rd_i16(ms + 2)
-        z.zfree((any*) data)
 
     let load_sectors = (lump: i32) ->
         r.numsectors = w.lump_length(lump) / 26
         r.sectors = alloc(sector[] { len = r.numsectors }, z.level)!
-        let data = w.cache_lump_num(lump, pu.static)
+        let data = w.load_lump(lump, z.level)
         for k in 0..r.numsectors do
             let ms = data + k * 26
             let ss = &r.sectors[k]
@@ -5187,12 +5197,11 @@ module p =
             ss.special = (i32) mem.rd_i16(ms + 22)
             ss.tag = (i32) mem.rd_i16(ms + 24)
             ss.thinglist = none(mobj*)
-        z.zfree((any*) data)
 
     let load_nodes = (lump: i32) ->
         r.numnodes = w.lump_length(lump) / 28
         r.nodes = alloc(node[] { len = r.numnodes }, z.level)!
-        let data = w.cache_lump_num(lump, pu.static)
+        let data = w.load_lump(lump, z.level)
         for k in 0..r.numnodes do
             let mn = data + k * 28
             let no = &r.nodes[k]
@@ -5204,10 +5213,9 @@ module p =
                 no.children[j] = (i32) mem.rd_u16(mn + 24 + j * 2)
                 for kk in 0..4 do
                     no.bbox[j * 4 + kk] = (i32) mem.rd_i16(mn + 8 + j * 8 + kk * 2) << 16
-        z.zfree((any*) data)
 
     let load_things = (lump: i32) ->
-        let data = w.cache_lump_num(lump, pu.static)
+        let data = w.load_lump(lump, z.level)
         let numthings = w.lump_length(lump) / 10
         let mut k = 0
         loop
@@ -5229,12 +5237,11 @@ module p =
             if !spawn then
                 if ds.demo_compat() then break else continue
             spawn_map_thing(&mth)
-        z.zfree((any*) data)
 
     let load_line_defs = (lump: i32) ->
         r.numlines = w.lump_length(lump) / 14
         r.lines = alloc(line[] { len = r.numlines }, z.level)!
-        let data = w.cache_lump_num(lump, pu.static)
+        let data = w.load_lump(lump, z.level)
         for k in 0..r.numlines do
             let mld = data + k * 14
             let ld = &r.lines[k]
@@ -5270,12 +5277,11 @@ module p =
             if ld.sidenum[0] == -1 then i.fatal(alloca("P_LoadLineDefs: linedef %d{k} has no front side"))
             ld.frontsector = r.sides[ld.sidenum[0]].sector
             ld.backsector = if ld.sidenum[1] != -1 then some(r.sides[ld.sidenum[1]].sector) else none(sector*)
-        z.zfree((any*) data)
 
     let load_side_defs = (lump: i32) ->
         r.numsides = w.lump_length(lump) / 30
         r.sides = alloc(side[] { len = r.numsides }, z.level)!
-        let data = w.cache_lump_num(lump, pu.static)
+        let data = w.load_lump(lump, z.level)
         for k in 0..r.numsides do
             let msd = data + k * 30
             let sd = &r.sides[k]
@@ -5285,18 +5291,17 @@ module p =
             sd.bottomtexture = r.texture_num_for_name(mem.name_view(msd + 12, 8))
             sd.midtexture = r.texture_num_for_name(mem.name_view(msd + 20, 8))
             sd.sector = &r.sectors[(i32) mem.rd_i16(msd + 28)]
-        z.zfree((any*) data)
 
     let load_block_map = (lump: i32) ->
-        blockmaplump = (i16*) w.cache_lump_num(lump, pu.level)
+        blockmaplump = alloc(i16[w.lump_length(lump) / 2], z.level)!
+        w.read_lump(lump, (any*) blockmaplump)
         blockmap = blockmaplump + 4
         bmaporgx = (i32) *blockmaplump << 16
         bmaporgy = (i32) *(blockmaplump + 1) << 16
         bmapwidth = (i32) *(blockmaplump + 2)
         bmapheight = (i32) *(blockmaplump + 3)
         // clear out mobj chains
-        if blocklinks.len > 0 then free(blocklinks)
-        blocklinks = alloc(mobj*?[] { len = bmapwidth * bmapheight })!
+        blocklinks = alloc(mobj*?[] { len = bmapwidth * bmapheight }, z.level)!
 
     // Builds sector line lists and subsector sector numbers. Finds block
     // bounding boxes for sectors.
@@ -5366,9 +5371,9 @@ module p =
             ds.players[k].itemcount = 0
         // Initial height of PointOfView will be set by player think.
         ds.players[ds.consoleplayer].viewz = 1
-        // Make sure all sounds are stopped before Z_FreeTags.
+        // Make sure all sounds are stopped before the level's memory goes.
         snd.start()
-        z.free_tags(pu.level, pu.purgelevel - 1)
+        z.free_level()
         init_thinkers()
         // find map name
         let lumpname = if ds.gamemode != gmode.commercial then "E%d{episode}M%d{map}"
@@ -5384,7 +5389,7 @@ module p =
         load_subsectors(lumpnum + ml.ssectors)
         load_nodes(lumpnum + ml.nodes)
         load_segs(lumpnum + ml.segs)
-        rejectmatrix = w.cache_lump_num(lumpnum + ml.reject, pu.level)
+        rejectmatrix = w.load_lump(lumpnum + ml.reject, z.level)
         group_lines()
         ds.bodyqueslot = 0
         ds.deathmatch_p = 0
@@ -5554,8 +5559,8 @@ module p =
         loop
             if cur == cap then break
             let next = cur.next
+            // (the rest goes with the level's memory)
             if is_mobj(cur) then remove_mobj((mobj*) cur)
-            else z.zfree((any*) cur)
             cur = next
         init_thinkers()
         // read in saved thinkers
@@ -5655,12 +5660,11 @@ module p =
         *save_p = (u8) tc_endspecials
         save_p = save_p + 1
 
-    let unarchive_special = (size: i64) ->
+    // Reads a saved special over the one at th.
+    let unarchive_special = (th: 'a*) ->
         padsavep()
-        let th = (thinker*) z.malloc(size, pu.level, none(any*?*))
-        mem.memcpy((any*) th, (const any*) save_p, size)
-        save_p = save_p + size
-        th
+        mem.memcpy((any*) th, (const any*) save_p, size_of('a))
+        save_p = save_p + size_of('a)
 
     let unarchive_specials = () ->
         // read in saved thinkers
@@ -5669,43 +5673,50 @@ module p =
             save_p = save_p + 1
             if tclass == tc_endspecials then break    // end of list
             if tclass == tc_ceiling then
-                let cl = (ceiling*) unarchive_special(size_of(ceiling))
+                let cl = alloc(ceiling, z.level)!
+                unarchive_special(cl)
                 cl.sector = &r.sectors[ptr_idx(cl.sector)]
                 cl.sector.specialdata = some(&cl.thinker)
                 if cl.thinker.function != thinkf.nil then cl.thinker.function = thinkf.move_ceiling
                 add_thinker(&cl.thinker)
                 add_active_ceiling(cl)
             else if tclass == tc_door then
-                let dr = (vldoor*) unarchive_special(size_of(vldoor))
+                let dr = alloc(vldoor, z.level)!
+                unarchive_special(dr)
                 dr.sector = &r.sectors[ptr_idx(dr.sector)]
                 dr.sector.specialdata = some(&dr.thinker)
                 dr.thinker.function = thinkf.vertical_door
                 add_thinker(&dr.thinker)
             else if tclass == tc_floor then
-                let fl = (floormove*) unarchive_special(size_of(floormove))
+                let fl = alloc(floormove, z.level)!
+                unarchive_special(fl)
                 fl.sector = &r.sectors[ptr_idx(fl.sector)]
                 fl.sector.specialdata = some(&fl.thinker)
                 fl.thinker.function = thinkf.move_floor
                 add_thinker(&fl.thinker)
             else if tclass == tc_plat then
-                let pl = (plat*) unarchive_special(size_of(plat))
+                let pl = alloc(plat, z.level)!
+                unarchive_special(pl)
                 pl.sector = &r.sectors[ptr_idx(pl.sector)]
                 pl.sector.specialdata = some(&pl.thinker)
                 if pl.thinker.function != thinkf.nil then pl.thinker.function = thinkf.plat_raise
                 add_thinker(&pl.thinker)
                 add_active_plat(pl)
             else if tclass == tc_flash then
-                let fl = (lightflash*) unarchive_special(size_of(lightflash))
+                let fl = alloc(lightflash, z.level)!
+                unarchive_special(fl)
                 fl.sector = &r.sectors[ptr_idx(fl.sector)]
                 fl.thinker.function = thinkf.light_flash
                 add_thinker(&fl.thinker)
             else if tclass == tc_strobe then
-                let st = (strobe*) unarchive_special(size_of(strobe))
+                let st = alloc(strobe, z.level)!
+                unarchive_special(st)
                 st.sector = &r.sectors[ptr_idx(st.sector)]
                 st.thinker.function = thinkf.strobe_flash
                 add_thinker(&st.thinker)
             else if tclass == tc_glow then
-                let g = (glow*) unarchive_special(size_of(glow))
+                let g = alloc(glow, z.level)!
+                unarchive_special(g)
                 g.sector = &r.sectors[ptr_idx(g.sector)]
                 g.thinker.function = thinkf.glow
                 add_thinker(&g.thinker)

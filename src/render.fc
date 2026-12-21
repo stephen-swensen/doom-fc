@@ -742,13 +742,13 @@ module r =
 
     let generate_composite = (texnum: i32) ->
         let tex = &textures[texnum]
-        let block = (u8*) z.malloc((i64) texturecompositesize[texnum], pu.static,
-                                   some(&texturecomposite[texnum]))
+        let block = z.padded(texturecompositesize[texnum])
+        texturecomposite[texnum] = some((any*) block)
         let collump = texturecolumnlump[texnum]
         let colofs = texturecolumnofs[texnum]
         for k in 0..tex.patchcount do
             let tp = tex.patches + k
-            let realpatch = (const patch*) w.cache_lump_num(tp.patch, pu.cache)
+            let realpatch = (const patch*) w.cache_lump_num(tp.patch)
             let x1 = tp.originx
             let mut x2 = x1 + realpatch.width
             let mut x = if x1 < 0 then 0 else x1
@@ -759,7 +759,6 @@ module r =
                     let patchcol = (const u8*) realpatch + patches.column_ofs(realpatch, x - x1)
                     draw_column_in_cache(patchcol, block + (i32) colofs[x], tp.originy, tex.height)
                 x = x + 1
-        z.change_tag((any*) block, pu.cache)
 
     let generate_lookup = (texnum: i32) ->
         let tex = &textures[texnum]
@@ -771,7 +770,7 @@ module r =
         defer free(patchcount)
         for k in 0..tex.patchcount do
             let tp = tex.patches + k
-            let realpatch = (const patch*) w.cache_lump_num(tp.patch, pu.cache)
+            let realpatch = (const patch*) w.cache_lump_num(tp.patch)
             let x1 = tp.originx
             let mut x2 = x1 + realpatch.width
             let mut x = if x1 < 0 then 0 else x1
@@ -799,24 +798,24 @@ module r =
         let col = col0 & texturewidthmask[tex]
         let lump = (i32) texturecolumnlump[tex][col]
         let ofs = (i32) texturecolumnofs[tex][col]
-        if lump > 0 then w.cache_lump_num(lump, pu.cache) + ofs
+        if lump > 0 then w.cache_lump_num(lump) + ofs
         else
             if texturecomposite[tex].is_none then generate_composite(tex)
             (u8*) texturecomposite[tex]! + ofs
 
     let init_textures = () ->
-        let names = w.cache_lump_name("PNAMES", pu.static)
+        let names = w.cache_lump_name("PNAMES")
         let nummappatches = mem.rd_i32(names)
         let patchlookup = alloc(i32[] { len = nummappatches })!
         defer free(patchlookup)
         for k in 0..nummappatches do
             patchlookup[k] = w.check_num_for_name(mem.name_view(names + 4 + k * 8, 8))
-        let maptex1 = w.cache_lump_name("TEXTURE1", pu.static)
+        let maptex1 = w.cache_lump_name("TEXTURE1")
         let numtextures1 = mem.rd_i32(maptex1)
         let maxoff1 = w.lump_length(w.get_num_for_name("TEXTURE1"))
         // TEXTURE2 is only in the registered and Ultimate DOOM IWADs
         let has2 = w.check_num_for_name("TEXTURE2") != -1
-        let maptex2 = if has2 then some(w.cache_lump_name("TEXTURE2", pu.static)) else none(u8*)
+        let maptex2 = if has2 then some(w.cache_lump_name("TEXTURE2")) else none(u8*)
         let numtextures2 = match maptex2 with
         | some(m) -> mem.rd_i32(m)
         | none -> 0
@@ -885,7 +884,7 @@ module r =
         spritetopoffset = alloc(i32[] { len = numspritelumps })!
         for k in 0..numspritelumps do
             if (k & 63) == 0 then i.print(".")
-            let p = (const patch*) w.cache_lump_num(firstspritelump + k, pu.cache)
+            let p = (const patch*) w.cache_lump_num(firstspritelump + k)
             spritewidth[k] = (i32) p.width << 16
             spriteoffset[k] = (i32) p.leftoffset << 16
             spritetopoffset[k] = (i32) p.topoffset << 16
@@ -930,8 +929,8 @@ module r =
         if ds.demoplayback then void()
         else
             for k in 0..numsectors do
-                ignore w.cache_lump_num(firstflat + flattranslation[sectors[k].floorpic], pu.cache)
-                ignore w.cache_lump_num(firstflat + flattranslation[sectors[k].ceilingpic], pu.cache)
+                ignore w.cache_lump_num(firstflat + flattranslation[sectors[k].floorpic])
+                ignore w.cache_lump_num(firstflat + flattranslation[sectors[k].ceilingpic])
 
     // ===============================================================
     // r_draw
@@ -1133,7 +1132,7 @@ module r =
         if ds.scaledviewwidth == v.sw then void()
         else
             let name = if ds.gamemode == gmode.commercial then "GRNROCK" else "FLOOR7_2"
-            let src = w.cache_lump_name(name, pu.cache)
+            let src = w.cache_lump_name(name)
             v.fill_flat(0, 0, v.basew, v.baseh - sbarheight, 1, src)
             // the border patches go in 320x200 coordinates
             let n = v.hires
@@ -1815,7 +1814,7 @@ module r =
                             dc_source = get_column(ds.skytexture, angle)
                             call_colfunc()
                 else
-                    ds_source = w.cache_lump_num(firstflat + flattranslation[pl.picnum], pu.static)
+                    ds_source = w.cache_lump_num(firstflat + flattranslation[pl.picnum])
                     planeheight = math.abs(unit(pl.height) - unit(viewz))
                     let mut light = (pl.lightlevel >> lightsegshift) + extralight
                     if light >= lightlevels then light = lightlevels - 1
@@ -1941,7 +1940,7 @@ module r =
         dc_texturemid = basetexturemid
 
     let draw_vis_sprite = (vis: vissprite*, x1: i32, x2: i32) ->
-        let p = (const patch*) w.cache_lump_num(vis.patch + firstspritelump, pu.cache)
+        let p = (const patch*) w.cache_lump_num(vis.patch + firstspritelump)
         dc_light = vis.light
         match vis.colormap with
         | none -> colfunc = col_fuzz

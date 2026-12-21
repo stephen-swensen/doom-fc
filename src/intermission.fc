@@ -448,7 +448,7 @@ module wi =
     let load_data = () ->
         let name = if ds.gamemode == gmode.commercial || (ds.gamemode == gmode.retail && wbs.epsd == 3) then "INTERPIC"
                    else (const str) "WIMAP%d{wbs.epsd}"
-        let b = (patch*) w.cache_lump_name(name, pu.cache)
+        let b = (patch*) w.cache_lump_name(name)
         bg = some(b)
         v.draw_patch(0, 0, 1, b)
         if ds.gamemode == gmode.commercial then
