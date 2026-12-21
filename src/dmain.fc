@@ -91,7 +91,7 @@ module d =
         if ds.gamestate == gs.level && ds.gametic != 0 then hu.drawer()
         // clean up border stuff
         if some(ds.gamestate) != oldgamestate && ds.gamestate != gs.level then
-            iv.set_palette(w.cache_lump_name("PLAYPAL"))
+            iv.set_palette(0)
         // see if the border needs to be initially drawn
         if ds.gamestate == gs.level && oldgamestate != some(gs.level) then
             viewactivestate = false    // view was not active
@@ -560,6 +560,8 @@ module d =
         p.init()
         i.print("I_Init: Setting up machine state.\n")
         iv.init_graphics()
+        // a frame can be shown before the status bar first picks a palette
+        iv.set_palette(0)
         i.print("D_CheckNetGame: Checking network game status.\n")
         ds.playeringame[0] = true
         ds.consoleplayer = 0

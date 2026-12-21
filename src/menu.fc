@@ -961,7 +961,7 @@ module m =
                 ds.usegamma = ds.usegamma + 1
                 if ds.usegamma > 4 then ds.usegamma = 0
                 ds.players[ds.consoleplayer].message = gammamsg[ds.usegamma]
-                iv.set_palette(w.cache_lump_name("PLAYPAL"))
+                iv.set_palette(0)
                 return true
         // Pop-up menu?
         if !ds.menuactive then

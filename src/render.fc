@@ -46,6 +46,8 @@ struct texpatch =
 
 struct texture =
     name: u8[8]
+    k1: u32                 // the name as w.key packs it
+    k2: u32
     width: i32
     height: i32
     patchcount: i32
@@ -160,6 +162,10 @@ module r =
     let mut numspritelumps = 0
     let mut numtextures = 0
     let mut textures = default(texture[])
+    // The textures by name: the first of each bucket's chain, and the next
+    // in the chain after each texture (-1 ends it).
+    let texturehash = i32[] { len = 1024 }
+    let mut texturehashnext = default(i32[])
     let mut texturewidthmask = default(i32[])
     let mut textureheight = default(i32[])
     let mut texturecompositesize = default(i32[])
@@ -803,6 +809,9 @@ module r =
             if texturecomposite[tex].is_none then generate_composite(tex)
             (u8*) texturecomposite[tex]! + ofs
 
+    private let texture_bucket = (k1: u32, k2: u32) ->
+        (i32) ((((k1 * 16777619u32) ^ k2) * 16777619u32) >> 22)    // 10 bits: texturehash.len
+
     let init_textures = () ->
         let names = w.cache_lump_name("PNAMES")
         let nummappatches = mem.rd_i32(names)
@@ -847,6 +856,9 @@ module r =
             tex.height = (i32) mem.rd_i16(mtex + 14)
             tex.patchcount = (i32) mem.rd_i16(mtex + 20)
             for b in 0..8 do tex.name[b] = *(mtex + b)
+            let { k1, k2 } = w.key(mem.name_view(mtex, 8))
+            tex.k1 = k1
+            tex.k2 = k2
             tex.patches = alloc(texpatch[(i64) tex.patchcount])!
             for j in 0..tex.patchcount do
                 let mp = mtex + 22 + j * 10
@@ -864,6 +876,15 @@ module r =
                 j = j << 1
             texturewidthmask[k] = j - 1
             textureheight[k] = tex.height << 16
+        // Last to first, so that of two textures with one name the first is
+        // found, as in the original's scan from 0.
+        texturehashnext = alloc(i32[] { len = numtextures })!
+        for b in 0..(i32) texturehash.len do texturehash[b] = -1
+        for j in 0..numtextures do
+            let k = numtextures - 1 - j
+            let b = texture_bucket(textures[k].k1, textures[k].k2)
+            texturehashnext[k] = texturehash[b]
+            texturehash[b] = k
         for k in 0..numtextures do generate_lookup(k)
         texturetranslation = alloc(i32[] { len = numtextures + 1 })!
         for k in 0..numtextures do texturetranslation[k] = k
@@ -912,11 +933,11 @@ module r =
     let check_texture_num_for_name = (name: const str) ->
         if name.len > 0 && name[0] == '-' then 0
         else
-            let mut found = -1
-            for k in 0..numtextures do
-                if found == -1 && w.name8_eq(mem.name_view(textures[k].name.ptr, 8), name) then
-                    found = k
-            found
+            let { k1, k2 } = w.key(name)
+            let mut k = texturehash[texture_bucket(k1, k2)]
+            loop
+                if k == -1 || (textures[k].k1 == k1 && textures[k].k2 == k2) then break k
+                k = texturehashnext[k]
 
     let texture_num_for_name = (name: const str) ->
         let k = check_texture_num_for_name(name)

@@ -438,7 +438,6 @@ module st =
 
     let mut plyr = default(player*)
     let mut st_firsttime = false
-    let mut lu_palette = 0
     let mut st_clock = 0
     let mut st_msgcounter = 0
     let mut st_automap = false
@@ -781,8 +780,7 @@ module st =
             palette = 0
         if palette != st_palette then
             st_palette = palette
-            let pal = w.cache_lump_num(lu_palette) + palette * 768
-            iv.set_palette(pal)
+            iv.set_palette(palette)
 
     let draw_widgets = (refresh: bool) ->
         // used by w_arms[] widgets
@@ -908,10 +906,9 @@ module st =
 
     let stop = () ->
         if st_stopped then return
-        iv.set_palette(w.cache_lump_num(lu_palette))
+        iv.set_palette(0)
         st_stopped = true
 
     let init = () ->
-        lu_palette = w.get_num_for_name("PLAYPAL")
         load_graphics()
         init_cheats()

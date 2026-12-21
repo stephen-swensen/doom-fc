@@ -208,8 +208,8 @@ the sector's light divided by 16 without truncating, the extra light and
 fake contrast in whole levels, and the distance term without its
 buckets. On E1M1's opening view, at every scale tested, the smooth
 frame's mean brightness is within 0.25% of the colormap frame's. The blit then multiplies, through a 256 x 256 table
-(`iv.lit_palette`) built when the palette changes, with gamma applied
-after the multiply. Walls have one depth down a column and flats one
+(`iv.lit_palette`) with gamma applied after the multiply. Each palette's
+table is built when it is first shown and kept until the gamma changes. Walls have one depth down a column and flats one
 along a row, so a light per column or span is exact.
 
 - **Fuzz** (partial invisibility) copies a nearby pixel and its light,

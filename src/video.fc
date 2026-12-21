@@ -206,8 +206,15 @@ module iv =
     let palette = u32[] { len = 256 }
     // Every (light, index) pair as ARGB, at light * 256 + index: the
     // palette darkened toward black, gamma-corrected after the multiply.
-    // Row v.full_light is `palette`.
-    let lit_palette = u32[] { len = 65536 }
+    // Row v.full_light is `palette`. set_palette points it at one of
+    // lit_tables.
+    let mut lit_palette = default(u32[])
+    // PLAYPAL's palettes: the base, 8 damage, 4 pickup, the radiation suit.
+    let numpalettes = 14
+    // lit_palette for each palette, built when it is first shown (empty
+    // until then), and the gamma level each was built at.
+    private let lit_tables = (u32[])[] { len = numpalettes }
+    private let lit_gamma = i32[] { len = numpalettes }
     let mut headless = false
     let mut fullscreen = false
     let mut grabmouse = true
@@ -395,7 +402,18 @@ module iv =
             sdl2.destroy_renderer(renderer)
             sdl2.destroy_window(window)
 
-    // I_SetPalette: 768 bytes of RGB, gamma-corrected through usegamma.
+    // I_SetPalette: shows PLAYPAL's palette n, gamma-corrected through
+    // usegamma. Its light table takes about half a millisecond to build, so
+    // each is kept (256K apiece), and rebuilt only when the gamma changes.
+    let set_palette = (n: i32) ->
+        if lit_tables[n].len == 0 then
+            lit_tables[n] = alloc(u32[] { len = 65536 })!
+            build_lit_table(n)
+        else if lit_gamma[n] != ds.usegamma then build_lit_table(n)
+        lit_palette = lit_tables[n]
+        for k in 0..256 do palette[k] = lit_palette[(i32) v.full_light * 256 + k]
+
+    // Fills lit_tables[n] at the current gamma.
     //
     // The damage, pickup and radiation-suit palettes are the base palette
     // blended toward a colour (tint = a * base + b per channel, to within
@@ -404,8 +422,11 @@ module iv =
     // base colour and the blend applies after: tint - a * base * (1 - f)
     // for light fraction f. That is the palette entry itself at full
     // light, and a is fitted from the two palettes, so any PLAYPAL works.
-    let set_palette = (pal: const u8*) ->
+    private let build_lit_table = (n: i32) ->
         let base = w.cache_lump_name("PLAYPAL")
+        let pal = base + n * 768
+        let table = lit_tables[n]
+        lit_gamma[n] = ds.usegamma
         let slope = f64[] { len = 3 }
         for c in 0..3 do
             let mut mx = 0.0
@@ -430,15 +451,15 @@ module iv =
                     let x = (f64) *(pal + k * 3 + c) - slope[c] * (f64) *(base + k * 3 + c) * dark
                     let q = if x <= 0.0 then 0 else if x >= 255.0 then 255 else (i32) (x + 0.5)
                     px = px | ((u32) v.gamma(ds.usegamma, (u8) q) << (16u32 - 8u32 * (u32) c))
-                lit_palette[lt * 256 + k] = px
-        for k in 0..256 do palette[k] = lit_palette[(i32) v.full_light * 256 + k]
+                table[lt * 256 + k] = px
 
     // The current frame as ARGB, v.sw x v.sh (for screenshots).
     let frame_argb = (out: u32[]) ->
         let src = v.screens[0]
         let lt = v.lights[0]
+        let lit = lit_palette    // a local, so the loop needn't reload it
         unguarded
-            for k in 0..v.sw * v.sh do out[k] = lit_palette[((i32) *(lt + k) << 8) | (i32) *(src + k)]
+            for k in 0..v.sw * v.sh do out[k] = lit[((i32) *(lt + k) << 8) | (i32) *(src + k)]
 
     let set_grab = (want: bool) ->
         if !headless && want != mouse_grabbed then
@@ -456,16 +477,17 @@ module iv =
             let sh = v.sh
             let k = present
             let pw = tex_w
+            let lit = lit_palette    // a local, so the loops needn't reload it
             unguarded
                 if k == 1 then
-                    for j in 0..sw * sh do pixels[j] = lit_palette[((i32) *(lt + j) << 8) | (i32) *(src + j)]
+                    for j in 0..sw * sh do pixels[j] = lit[((i32) *(lt + j) << 8) | (i32) *(src + j)]
                 else
                     for y in 0..sh do
                         let row = src + y * sw
                         let lrow = lt + y * sw
                         let base = y * k * pw
                         for x in 0..sw do
-                            let px = lit_palette[((i32) *(lrow + x) << 8) | (i32) *(row + x)]
+                            let px = lit[((i32) *(lrow + x) << 8) | (i32) *(row + x)]
                             let o = base + x * k
                             for j in 0..k do pixels[o + j] = px
                         for rr in 1..k do

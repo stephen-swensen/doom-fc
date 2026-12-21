@@ -5,9 +5,9 @@ Graphics improvements worth considering. None started.
 - **Smooth palette flashes.** The damage, pickup and radiation-suit tints
   step through linuxdoom's 8 red and 3 gold palettes (plus the suit's
   green), once per tic. The blit is already full colour, so the tint could
-  be a continuous strength that fades every displayed frame. Pair it with
-  caching the light table per palette: `iv.set_palette` now rebuilds all
-  64K `lit_palette` entries (about 0.65 ms) on every flash step.
+  be a continuous strength that fades every displayed frame. The light
+  table kept for each palette (`iv.lit_tables`, about half a millisecond
+  to build) assumes a fixed set, so this needs another way to tint.
 - **Fullscreen HUD.** The largest screen size only hides the status bar.
   An overlay of health, armour and ammo, drawn with the status bar's own
   number patches, would keep that information in a full view.
