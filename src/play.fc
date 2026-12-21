@@ -5434,13 +5434,15 @@ module p =
         for k in 0..dd.maxplayers do
             if !ds.playeringame[k] then continue
             padsavep()
-            let dest = (player*) save_p
-            mem.memcpy((any*) dest, (const any*) &ds.players[k], size_of(player))
-            save_p = save_p + size_of(player)
+            // (save_p is aligned for an i32 only, so a struct's pointers are
+            // turned into indexes in a copy, which is then written out)
+            let mut pl = ds.players[k]
             for j in 0..ps.numpsprites do
-                match dest.psprites[j].state with
-                | some(st) -> put_idx(&dest.psprites[j].state, mobj_index(st))
+                match pl.psprites[j].state with
+                | some(st) -> put_idx(&pl.psprites[j].state, mobj_index(st))
                 | none -> void()
+            mem.memcpy((any*) save_p, (const any*) &pl, size_of(player))
+            save_p = save_p + size_of(player)
 
     let unarchive_players = () ->
         for k in 0..dd.maxplayers do
@@ -5539,14 +5541,14 @@ module p =
                 *save_p = (u8) tc_mobj
                 save_p = save_p + 1
                 padsavep()
-                let mo = (mobj*) save_p
-                mem.memcpy((any*) mo, (const any*) th, saved_mobj_size)
-                save_p = save_p + saved_mobj_size
+                let mut mo = *((mobj*) th)
                 mo.state = (const state*) idx_ptr((i64) mobj_index(mo.state))
                 // the player pointer is saved as its index + 1 (0 = none)
                 match mo.player with
                 | some(pl) -> put_idx(&mo.player, player_index(pl) + 1)
                 | none -> void()
+                mem.memcpy((any*) save_p, (const any*) &mo, saved_mobj_size)
+                save_p = save_p + saved_mobj_size
             th = th.next
         // add a terminating marker
         *save_p = (u8) tc_end
@@ -5613,7 +5615,8 @@ module p =
         let dest = save_p
         mem.memcpy((any*) dest, (const any*) th, size)
         save_p = save_p + size
-        *((any**) (dest + secfield)) = idx_ptr(sector_index(sec))
+        let index = idx_ptr(sector_index(sec))
+        mem.memcpy((any*) (dest + secfield), (const any*) &index, size_of(any*))
 
     let field_ofs = (base: const any*, field: const any*) -> (i64) ((usize) field - (usize) base)
 

@@ -104,7 +104,7 @@ module z =
 
     let init = () ->
         level_arena = arena.make(1048576)
-        level = arena.allocator(level_arena)
+        level = arena.as_allocator(level_arena)
 
     // Frees everything allocated from level. Every pointer into it dangles.
     let free_level = () -> arena.reset(level_arena)
