@@ -1693,7 +1693,7 @@ module p =
         true
 
     // The weapon name may have a MF_DROPPED flag ored in.
-    let give_weapon = (pl: player*, weapon: i32, dropped: bool) ->
+    let give_weapon = (pl: player*, weapon: i32, dropped: bool = false) ->
         if ds.netgame && ds.deathmatch != 2 && !dropped then
             // leave placed weapons forever on net games
             if pl.weaponowned[weapon] then return false
@@ -1883,7 +1883,7 @@ module p =
             pl.message = dstr.gotbackpack
         // weapons
         else if s == spr.bfug then
-            if !give_weapon(pl, wp.bfg, false) then return
+            if !give_weapon(pl, wp.bfg) then return
             pl.message = dstr.gotbfg9000
             sound = sfx.wpnup
         else if s == spr.mgun then
@@ -1891,15 +1891,15 @@ module p =
             pl.message = dstr.gotchaingun
             sound = sfx.wpnup
         else if s == spr.csaw then
-            if !give_weapon(pl, wp.chainsaw, false) then return
+            if !give_weapon(pl, wp.chainsaw) then return
             pl.message = dstr.gotchainsaw
             sound = sfx.wpnup
         else if s == spr.laun then
-            if !give_weapon(pl, wp.missile, false) then return
+            if !give_weapon(pl, wp.missile) then return
             pl.message = dstr.gotlauncher
             sound = sfx.wpnup
         else if s == spr.plas then
-            if !give_weapon(pl, wp.plasma, false) then return
+            if !give_weapon(pl, wp.plasma) then return
             pl.message = dstr.gotplasma
             sound = sfx.wpnup
         else if s == spr.shot then
@@ -3174,12 +3174,12 @@ module p =
             else mo.angle = mo.angle + ang90_20
         mo.flags = mo.flags | mf.justattacked
 
-    let use_ammo = (pl: player*, n: i32) ->
+    let use_ammo = (pl: player*, n: i32 = 1) ->
         let a = items.weaponinfo[pl.readyweapon].ammo
         pl.ammo[a] = pl.ammo[a] - n
 
     let a_firemissile = (pl: player*, psp: pspdef*) ->
-        use_ammo(pl, 1)
+        use_ammo(pl)
         spawn_player_missile(pl.mo!, mt.rocket)
 
     let a_firebfg = (pl: player*, psp: pspdef*) ->
@@ -3187,7 +3187,7 @@ module p =
         spawn_player_missile(pl.mo!, mt.bfg)
 
     let a_fireplasma = (pl: player*, psp: pspdef*) ->
-        use_ammo(pl, 1)
+        use_ammo(pl)
         set_psprite(pl, ps.flash, items.weaponinfo[pl.readyweapon].flashstate + (rnd.p_random() & 1))
         spawn_player_missile(pl.mo!, mt.plasma)
 
@@ -3216,7 +3216,7 @@ module p =
         let mo = pl.mo!
         snd.start_sound(mo, sfx.pistol)
         ignore set_mobj_state(mo, sn.play_atk2)
-        use_ammo(pl, 1)
+        use_ammo(pl)
         set_psprite(pl, ps.flash, items.weaponinfo[pl.readyweapon].flashstate)
         bullet_slope(mo)
         gun_shot(mo, pl.refire == 0)
@@ -3225,7 +3225,7 @@ module p =
         let mo = pl.mo!
         snd.start_sound(mo, sfx.shotgn)
         ignore set_mobj_state(mo, sn.play_atk2)
-        use_ammo(pl, 1)
+        use_ammo(pl)
         set_psprite(pl, ps.flash, items.weaponinfo[pl.readyweapon].flashstate)
         bullet_slope(mo)
         for _ in 0..7 do gun_shot(mo, false)
@@ -3248,7 +3248,7 @@ module p =
         snd.start_sound(mo, sfx.pistol)
         if pl.ammo[items.weaponinfo[pl.readyweapon].ammo] == 0 then return
         ignore set_mobj_state(mo, sn.play_atk2)
-        use_ammo(pl, 1)
+        use_ammo(pl)
         set_psprite(pl, ps.flash, items.weaponinfo[pl.readyweapon].flashstate + mobj_index(psp.state!) - sn.chain1)
         bullet_slope(mo)
         gun_shot(mo, pl.refire == 0)
@@ -3577,7 +3577,7 @@ module p =
             flash.sector.lightlevel = flash.minlight
             flash.count = flash.darktime
 
-    let spawn_strobe_flash = (sector: sector*, fast_or_slow: i32, in_sync: i32) ->
+    let spawn_strobe_flash = (sector: sector*, fast_or_slow: i32, in_sync: i32 = 0) ->
         let flash = alloc(strobe, z.level)!
         start_thinker(&flash.thinker, thinkf.strobe_flash)
         flash.sector = sector
@@ -3599,7 +3599,7 @@ module p =
             if secnum < 0 then break
             let sec = &r.sectors[secnum]
             if sec.specialdata.is_some then continue
-            spawn_strobe_flash(sec, slowdark, 0)
+            spawn_strobe_flash(sec, slowdark)
 
     // TURN LINE'S TAG LIGHTS OFF
     let ev_turn_tag_lights_off = (ln: line*) ->
@@ -3699,7 +3699,7 @@ module p =
         | in_stasis -> void()
 
     // Do Platforms. "amount" is only used for SOME platforms.
-    let ev_do_plat = (ln: line*, type: plat_type, amount: i32) ->
+    let ev_do_plat = (ln: line*, type: plat_type, amount: i32 = 0) ->
         let mut secnum = -1
         let mut rtn = 0
         // Activate all <type> plats that are in_stasis
@@ -4600,7 +4600,7 @@ module p =
             ln.special = 0
         | 10 ->
             // PlatDownWaitUp
-            ignore ev_do_plat(ln, plat_type.down_wait_up_stay, 0)
+            ignore ev_do_plat(ln, plat_type.down_wait_up_stay)
             ln.special = 0
         | 12 ->
             // Light Turn On - brightest near
@@ -4624,7 +4624,7 @@ module p =
             ln.special = 0
         | 22 ->
             // Raise floor to nearest height and change texture
-            ignore ev_do_plat(ln, plat_type.raise_to_nearest_and_change, 0)
+            ignore ev_do_plat(ln, plat_type.raise_to_nearest_and_change)
             ln.special = 0
         | 25 ->
             // Ceiling Crush and Raise
@@ -4668,7 +4668,7 @@ module p =
             ds.g_exit_level()
         | 53 ->
             // Perpetual Platform Raise
-            ignore ev_do_plat(ln, plat_type.perpetual_raise, 0)
+            ignore ev_do_plat(ln, plat_type.perpetual_raise)
             ln.special = 0
         | 54 ->
             // Platform Stop
@@ -4716,7 +4716,7 @@ module p =
             ln.special = 0
         | 121 ->
             // Blazing PlatDownWaitUpStay
-            ignore ev_do_plat(ln, plat_type.blaze_dwus, 0)
+            ignore ev_do_plat(ln, plat_type.blaze_dwus)
             ln.special = 0
         | 124 ->
             // Secret EXIT
@@ -4748,22 +4748,22 @@ module p =
         | 83 -> ignore ev_do_floor(ln, floor_type.lower_floor)
         | 84 -> ignore ev_do_floor(ln, floor_type.lower_and_change)
         | 86 -> ignore ev_do_door(ln, door_type.open)
-        | 87 -> ignore ev_do_plat(ln, plat_type.perpetual_raise, 0)
-        | 88 -> ignore ev_do_plat(ln, plat_type.down_wait_up_stay, 0)
+        | 87 -> ignore ev_do_plat(ln, plat_type.perpetual_raise)
+        | 88 -> ignore ev_do_plat(ln, plat_type.down_wait_up_stay)
         | 89 -> ev_stop_plat(ln)
         | 90 -> ignore ev_do_door(ln, door_type.normal)
         | 91 -> ignore ev_do_floor(ln, floor_type.raise_floor)
         | 92 -> ignore ev_do_floor(ln, floor_type.raise_floor24)
         | 93 -> ignore ev_do_floor(ln, floor_type.raise_floor24_and_change)
         | 94 -> ignore ev_do_floor(ln, floor_type.raise_floor_crush)
-        | 95 -> ignore ev_do_plat(ln, plat_type.raise_to_nearest_and_change, 0)
+        | 95 -> ignore ev_do_plat(ln, plat_type.raise_to_nearest_and_change)
         | 96 -> ignore ev_do_floor(ln, floor_type.raise_to_texture)
         | 97 -> ignore ev_teleport(ln, side, thing)
         | 98 -> ignore ev_do_floor(ln, floor_type.turbo_lower)
         | 105 -> ignore ev_do_door(ln, door_type.blaze_raise)
         | 106 -> ignore ev_do_door(ln, door_type.blaze_open)
         | 107 -> ignore ev_do_door(ln, door_type.blaze_close)
-        | 120 -> ignore ev_do_plat(ln, plat_type.blaze_dwus, 0)
+        | 120 -> ignore ev_do_plat(ln, plat_type.blaze_dwus)
         | 126 ->
             // TELEPORT MonsterONLY.
             if thing.player.is_none then ignore ev_teleport(ln, side, thing)
@@ -4787,7 +4787,7 @@ module p =
             change_switch_texture(ln, 1)
         | 47 ->
             // RAISE FLOOR NEAR AND CHANGE
-            ignore ev_do_plat(ln, plat_type.raise_to_nearest_and_change, 0)
+            ignore ev_do_plat(ln, plat_type.raise_to_nearest_and_change)
             change_switch_texture(ln, 0)
         | _ -> void()
 
@@ -4932,11 +4932,11 @@ module p =
             if sector.special == 0 then continue
             match sector.special with
             | 1 -> spawn_light_flash(sector)    // FLICKERING LIGHTS
-            | 2 -> spawn_strobe_flash(sector, fastdark, 0)    // STROBE FAST
-            | 3 -> spawn_strobe_flash(sector, slowdark, 0)    // STROBE SLOW
+            | 2 -> spawn_strobe_flash(sector, fastdark)    // STROBE FAST
+            | 3 -> spawn_strobe_flash(sector, slowdark)    // STROBE SLOW
             | 4 ->
                 // STROBE FAST/DEATH SLIME
-                spawn_strobe_flash(sector, fastdark, 0)
+                spawn_strobe_flash(sector, fastdark)
                 sector.special = 4
             | 8 -> spawn_glowing_light(sector)    // GLOWING LIGHT
             | 9 -> ds.totalsecret = ds.totalsecret + 1    // SECRET SECTOR
@@ -5084,8 +5084,8 @@ module p =
         | 14 -> sw(ev_do_plat(ln, plat_type.raise_and_change, 32), 0)    // Raise Floor 32 and change texture
         | 15 -> sw(ev_do_plat(ln, plat_type.raise_and_change, 24), 0)    // Raise Floor 24 and change texture
         | 18 -> sw(ev_do_floor(ln, floor_type.raise_floor_to_nearest), 0)    // Raise Floor to next highest floor
-        | 20 -> sw(ev_do_plat(ln, plat_type.raise_to_nearest_and_change, 0), 0)    // Raise Plat next highest floor and change texture
-        | 21 -> sw(ev_do_plat(ln, plat_type.down_wait_up_stay, 0), 0)    // PlatDownWaitUpStay
+        | 20 -> sw(ev_do_plat(ln, plat_type.raise_to_nearest_and_change), 0)    // Raise Plat next highest floor and change texture
+        | 21 -> sw(ev_do_plat(ln, plat_type.down_wait_up_stay), 0)    // PlatDownWaitUpStay
         | 23 -> sw(ev_do_floor(ln, floor_type.lower_floor_to_lowest), 0)    // Lower Floor to Lowest
         | 29 -> sw(ev_do_door(ln, door_type.normal), 0)    // Raise Door
         | 41 -> sw(ev_do_ceiling(ln, ceiling_type.lower_to_floor), 0)    // Lower Ceiling to Floor
@@ -5103,7 +5103,7 @@ module p =
         | 111 -> sw(ev_do_door(ln, door_type.blaze_raise), 0)    // Blazing Door Raise (faster than TURBO!)
         | 112 -> sw(ev_do_door(ln, door_type.blaze_open), 0)    // Blazing Door Open (faster than TURBO!)
         | 113 -> sw(ev_do_door(ln, door_type.blaze_close), 0)    // Blazing Door Close (faster than TURBO!)
-        | 122 -> sw(ev_do_plat(ln, plat_type.blaze_dwus, 0), 0)    // Blazing PlatDownWaitUpStay
+        | 122 -> sw(ev_do_plat(ln, plat_type.blaze_dwus), 0)    // Blazing PlatDownWaitUpStay
         | 127 -> sw(ev_build_stairs(ln, stair_type.turbo16), 0)    // Build Stairs Turbo 16
         | 131 -> sw(ev_do_floor(ln, floor_type.raise_floor_turbo), 0)    // Raise Floor Turbo
         | 133 | 135 | 137 -> sw(ev_do_locked_door(ln, door_type.blaze_open, thing), 0)    // BlzOpenDoor BLUE / RED / YELLOW
@@ -5120,13 +5120,13 @@ module p =
         | 66 -> sw(ev_do_plat(ln, plat_type.raise_and_change, 24), 1)    // Raise Floor 24 and change texture
         | 67 -> sw(ev_do_plat(ln, plat_type.raise_and_change, 32), 1)    // Raise Floor 32 and change texture
         | 65 -> sw(ev_do_floor(ln, floor_type.raise_floor_crush), 1)    // Raise Floor Crush
-        | 68 -> sw(ev_do_plat(ln, plat_type.raise_to_nearest_and_change, 0), 1)    // Raise Plat to next highest floor and change texture
+        | 68 -> sw(ev_do_plat(ln, plat_type.raise_to_nearest_and_change), 1)    // Raise Plat to next highest floor and change texture
         | 69 -> sw(ev_do_floor(ln, floor_type.raise_floor_to_nearest), 1)    // Raise Floor to next highest floor
         | 70 -> sw(ev_do_floor(ln, floor_type.turbo_lower), 1)    // Turbo Lower Floor
         | 114 -> sw(ev_do_door(ln, door_type.blaze_raise), 1)    // Blazing Door Raise (faster than TURBO!)
         | 115 -> sw(ev_do_door(ln, door_type.blaze_open), 1)    // Blazing Door Open (faster than TURBO!)
         | 116 -> sw(ev_do_door(ln, door_type.blaze_close), 1)    // Blazing Door Close (faster than TURBO!)
-        | 123 -> sw(ev_do_plat(ln, plat_type.blaze_dwus, 0), 1)    // Blazing PlatDownWaitUpStay
+        | 123 -> sw(ev_do_plat(ln, plat_type.blaze_dwus), 1)    // Blazing PlatDownWaitUpStay
         | 132 -> sw(ev_do_floor(ln, floor_type.raise_floor_turbo), 1)    // Raise Floor Turbo
         | 99 | 134 | 136 -> sw(ev_do_locked_door(ln, door_type.blaze_open, thing), 1)    // BlzOpenDoor BLUE / RED / YELLOW
         | 138 ->
@@ -5191,8 +5191,8 @@ module p =
             let ss = &r.sectors[k]
             ss.floorheight = (i32) mem.rd_i16(ms) << 16
             ss.ceilingheight = (i32) mem.rd_i16(ms + 2) << 16
-            ss.floorpic = r.flat_num_for_name(mem.name_view(ms + 4, 8))
-            ss.ceilingpic = r.flat_num_for_name(mem.name_view(ms + 12, 8))
+            ss.floorpic = r.flat_num_for_name(mem.name_view(ms + 4))
+            ss.ceilingpic = r.flat_num_for_name(mem.name_view(ms + 12))
             ss.lightlevel = (i32) mem.rd_i16(ms + 20)
             ss.special = (i32) mem.rd_i16(ms + 22)
             ss.tag = (i32) mem.rd_i16(ms + 24)
@@ -5287,9 +5287,9 @@ module p =
             let sd = &r.sides[k]
             sd.textureoffset = (i32) mem.rd_i16(msd) << 16
             sd.rowoffset = (i32) mem.rd_i16(msd + 2) << 16
-            sd.toptexture = r.texture_num_for_name(mem.name_view(msd + 4, 8))
-            sd.bottomtexture = r.texture_num_for_name(mem.name_view(msd + 12, 8))
-            sd.midtexture = r.texture_num_for_name(mem.name_view(msd + 20, 8))
+            sd.toptexture = r.texture_num_for_name(mem.name_view(msd + 4))
+            sd.bottomtexture = r.texture_num_for_name(mem.name_view(msd + 12))
+            sd.midtexture = r.texture_num_for_name(mem.name_view(msd + 20))
             sd.sector = &r.sectors[(i32) mem.rd_i16(msd + 28)]
 
     let load_block_map = (lump: i32) ->

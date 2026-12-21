@@ -53,7 +53,7 @@ module wi =
         168, 154, 95, 75, 48, 23, 48, 25, 136
     }
 
-    let mk = (type: wi_anim, period: i32, nanims: i32, x: i32, y: i32, data1: i32) ->
+    let mk = (type: wi_anim, period: i32, nanims: i32, x: i32, y: i32, data1: i32 = 0) ->
         wianim { type = type, period = period, nanims = nanims, locx = x, locy = y, data1 = data1 }
 
     let mut epsd0animinfo = default(wianim[])
@@ -63,11 +63,11 @@ module wi =
     let init_anims = () ->
         let t3 = 35 / 3
         epsd0animinfo = alloc(wianim[] {
-            mk(wi_anim.always, t3, 3, 224, 104, 0), mk(wi_anim.always, t3, 3, 184, 160, 0),
-            mk(wi_anim.always, t3, 3, 112, 136, 0), mk(wi_anim.always, t3, 3, 72, 112, 0),
-            mk(wi_anim.always, t3, 3, 88, 96, 0), mk(wi_anim.always, t3, 3, 64, 48, 0),
-            mk(wi_anim.always, t3, 3, 192, 40, 0), mk(wi_anim.always, t3, 3, 136, 16, 0),
-            mk(wi_anim.always, t3, 3, 80, 16, 0), mk(wi_anim.always, t3, 3, 64, 24, 0) })!
+            mk(wi_anim.always, t3, 3, 224, 104), mk(wi_anim.always, t3, 3, 184, 160),
+            mk(wi_anim.always, t3, 3, 112, 136), mk(wi_anim.always, t3, 3, 72, 112),
+            mk(wi_anim.always, t3, 3, 88, 96), mk(wi_anim.always, t3, 3, 64, 48),
+            mk(wi_anim.always, t3, 3, 192, 40), mk(wi_anim.always, t3, 3, 136, 16),
+            mk(wi_anim.always, t3, 3, 80, 16), mk(wi_anim.always, t3, 3, 64, 24) })!
         epsd1animinfo = alloc(wianim[] {
             mk(wi_anim.level, t3, 1, 128, 136, 1), mk(wi_anim.level, t3, 1, 128, 136, 2),
             mk(wi_anim.level, t3, 1, 128, 136, 3), mk(wi_anim.level, t3, 1, 128, 136, 4),
@@ -75,9 +75,9 @@ module wi =
             mk(wi_anim.level, t3, 1, 128, 136, 7), mk(wi_anim.level, t3, 3, 192, 144, 8),
             mk(wi_anim.level, t3, 1, 128, 136, 8) })!
         epsd2animinfo = alloc(wianim[] {
-            mk(wi_anim.always, t3, 3, 104, 168, 0), mk(wi_anim.always, t3, 3, 40, 136, 0),
-            mk(wi_anim.always, t3, 3, 160, 96, 0), mk(wi_anim.always, t3, 3, 104, 80, 0),
-            mk(wi_anim.always, t3, 3, 120, 32, 0), mk(wi_anim.always, 35 / 4, 3, 40, 0, 0) })!
+            mk(wi_anim.always, t3, 3, 104, 168), mk(wi_anim.always, t3, 3, 40, 136),
+            mk(wi_anim.always, t3, 3, 160, 96), mk(wi_anim.always, t3, 3, 104, 80),
+            mk(wi_anim.always, t3, 3, 120, 32), mk(wi_anim.always, 35 / 4, 3, 40, 0) })!
 
     let anims_for = (epsd: i32) ->
         if epsd == 0 then epsd0animinfo else if epsd == 1 then epsd1animinfo else epsd2animinfo
@@ -437,8 +437,8 @@ module wi =
         bcnt = bcnt + 1
         if bcnt == 1 then
             // intermission music
-            if ds.gamemode == gmode.commercial then snd.change_music(mus.dm2int, true)
-            else snd.change_music(mus.inter, true)
+            if ds.gamemode == gmode.commercial then snd.change_music(mus.dm2int)
+            else snd.change_music(mus.inter)
         check_for_accelerate()
         match state with
         | stat_count -> update_stats()

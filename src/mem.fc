@@ -29,7 +29,7 @@ module mem =
 
     // View a fixed-size, NUL-padded name (WAD directory entry, texture
     // name, savegame string) as an FC str of its real length.
-    let name_view = (p: const cstr, max: i32) ->
+    let name_view = (p: const cstr, max: i32 = 8) ->
         const str { ptr = p, len = strnlen(p, max) }
 
     // Little-endian readers over a raw byte pointer (Doom's SHORT/LONG on x86).

@@ -791,7 +791,7 @@ module r =
         for x in 0..tex.width do
             if !bad then
                 if patchcount[x] == 0u8 then
-                    i.print(alloca("R_GenerateLookup: column without a patch (%s{mem.name_view(tex.name.ptr, 8)})\n"))
+                    i.print(alloca("R_GenerateLookup: column without a patch (%s{mem.name_view(tex.name.ptr)})\n"))
                     bad = true
                 else if patchcount[x] > 1u8 then
                     collump[x] = -1i16
@@ -818,7 +818,7 @@ module r =
         let patchlookup = alloc(i32[] { len = nummappatches })!
         defer free(patchlookup)
         for k in 0..nummappatches do
-            patchlookup[k] = w.check_num_for_name(mem.name_view(names + 4 + k * 8, 8))
+            patchlookup[k] = w.check_num_for_name(mem.name_view(names + 4 + k * 8))
         let maptex1 = w.cache_lump_name("TEXTURE1")
         let numtextures1 = mem.rd_i32(maptex1)
         let maxoff1 = w.lump_length(w.get_num_for_name("TEXTURE1"))
@@ -856,7 +856,7 @@ module r =
             tex.height = (i32) mem.rd_i16(mtex + 14)
             tex.patchcount = (i32) mem.rd_i16(mtex + 20)
             for b in 0..8 do tex.name[b] = *(mtex + b)
-            let { k1, k2 } = w.key(mem.name_view(mtex, 8))
+            let { k1, k2 } = w.key(mem.name_view(mtex))
             tex.k1 = k1
             tex.k2 = k2
             tex.patches = alloc(texpatch[(i64) tex.patchcount])!
@@ -867,7 +867,7 @@ module r =
                 tp.originy = (i32) mem.rd_i16(mp + 2)
                 tp.patch = patchlookup[(i32) mem.rd_i16(mp + 4)]
                 if tp.patch == -1 then
-                    i.fatal(alloca("R_InitTextures: Missing patch in texture %s{mem.name_view(tex.name.ptr, 8)}"))
+                    i.fatal(alloca("R_InitTextures: Missing patch in texture %s{mem.name_view(tex.name.ptr)}"))
             texturecolumnlump[k] = alloc(i16[] { len = tex.width })!
             texturecolumnofs[k] = alloc(u16[] { len = tex.width })!
             let mut j = 1
@@ -1898,7 +1898,7 @@ module r =
                 if li.k1 == k1 then
                     let frame = (i32) li.name[4] - 'A'
                     let rotation = (i32) li.name[5] - '0'
-                    let patched = if ds.modifiedgame then w.get_num_for_name(mem.name_view(li.name.ptr, 8)) else l
+                    let patched = if ds.modifiedgame then w.get_num_for_name(mem.name_view(li.name.ptr)) else l
                     install_sprite_lump(patched, frame, rotation, false)
                     if li.name[6] != 0u8 then
                         install_sprite_lump(l, (i32) li.name[6] - 'A', (i32) li.name[7] - '0', true)

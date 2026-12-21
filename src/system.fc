@@ -194,7 +194,7 @@ module w =
                 li.size = mem.rd_i32(e + 4)
                 li.file = nfiles
                 for b in 0..8 do li.name[b] = *(e + 8 + b)
-                let { k1, k2 } = key(mem.name_view(e + 8, 8))
+                let { k1, k2 } = key(mem.name_view(e + 8))
                 li.k1 = k1
                 li.k2 = k2
             if numlumps > 0 then free(lumpinfo)
@@ -227,7 +227,7 @@ module w =
         if lump >= numlumps then i.fatal(alloca("W_LumpLength: %d{lump} >= numlumps"))
         lumpinfo[lump].size
 
-    let lump_name = (lump: i32) -> mem.name_view(lumpinfo[lump].name.ptr, 8)
+    let lump_name = (lump: i32) -> mem.name_view(lumpinfo[lump].name.ptr)
 
     // W_ReadLump: copy a lump into a caller buffer.
     let read_lump = (lump: i32, dest: any*) ->

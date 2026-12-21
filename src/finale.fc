@@ -61,7 +61,7 @@ module f =
         match ds.gamemode with
         | shareware | registered | retail ->
             // DOOM 1 - E1, E3 or E4, but each nine missions
-            snd.change_music(mus.victor, true)
+            snd.change_music(mus.victor)
             let ep = ds.gameepisode
             if ep == 1 then
                 finaleflat = "FLOOR4_8"
@@ -77,7 +77,7 @@ module f =
                 finaletext = dstr.e4text
         | commercial ->
             // DOOM II and missions packs with E1, M34
-            snd.change_music(mus.read_m, true)
+            snd.change_music(mus.read_m)
             let mp = ds.gamemap
             if mp == 6 then
                 finaleflat = "SLIME16"
@@ -98,7 +98,7 @@ module f =
                 finaleflat = "RROCK19"
                 finaletext = dstr.c6text
         | indetermined ->
-            snd.change_music(mus.read_m, true)
+            snd.change_music(mus.read_m)
             finaleflat = "F_SKY1"    // Not used anywhere else.
             finaletext = dstr.c1text    // FIXME - other text, music?
         finalestage = stage.text
@@ -172,7 +172,7 @@ module f =
         castframes = 0
         castonmelee = 0
         castattacking = false
-        snd.change_music(mus.evil, true)
+        snd.change_music(mus.evil)
 
     let stop_attack = () ->
         castattacking = false

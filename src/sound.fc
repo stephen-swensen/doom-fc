@@ -444,7 +444,7 @@ module snd =
         let mnum = if ds.gamemode == gmode.commercial then mus.runnin + ds.gamemap - 1
                    else if ds.gameepisode < 4 then mus.e1m1 + (ds.gameepisode - 1) * 9 + ds.gamemap - 1
                    else spmus[ds.gamemap - 1]
-        change_music(mnum, true)
+        change_music(mnum)
         nextcleanup = 15
 
     let start_sound_at_volume = (origin: const mobj*?, sfx_id: i32, volume0: i32) ->
@@ -578,7 +578,7 @@ module snd =
     // Starts some music with the music id found in sounds.h.
     let start_music = (m_id: i32) -> change_music(m_id, false)
 
-    let change_music = (musicnum: i32, looping: bool) ->
+    let change_music = (musicnum: i32, looping: bool = true) ->
         if musicnum <= mus.no_music || musicnum >= mus.nummusic then
             i.fatal(alloca("Bad music number %d{musicnum}"))
         let music = &sounds.s_music[musicnum]

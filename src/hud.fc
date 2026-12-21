@@ -566,12 +566,12 @@ module st =
                     let n = ((i32) buf[0] - '0') * 10 + (i32) buf[1] - '0'
                     let musnum = mus.runnin + n - 1
                     if n > 35 then plyr.message = dstr.ststr_nomus
-                    else snd.change_music(musnum, true)
+                    else snd.change_music(musnum)
                 else
                     let n = ((i32) buf[0] - '1') * 9 + (i32) buf[1] - '1'
                     let musnum = mus.e1m1 + n
                     if n > 31 then plyr.message = dstr.ststr_nomus
-                    else snd.change_music(musnum, true)
+                    else snd.change_music(musnum)
             // Simplified, accepting both "noclip" and "idspispopd".
             // no clipping mode cheat
             else if cheat.check(&cheat_noclip, key) || cheat.check(&cheat_commercial_noclip, key) then

@@ -19,3 +19,4 @@ build/*/install_path.fc
 /usr/local/share/fcc/stdlib/text.fc
 /usr/local/share/fcc/stdlib/sys.fc
 /usr/local/share/fcc/stdlib/math.fc
+/usr/local/share/fcc/stdlib/memory.fc
