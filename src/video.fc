@@ -325,6 +325,21 @@ module iv =
         let mut mode = default(sdl_display_mode)
         refresh_hz = if disp >= 0 && sdl2.current_display_mode(disp, (any*) &mode) == 0 then mode.refresh_rate else 0
 
+    let print_display = (who: const str) ->
+        let how = if want_native then " native 4:3" else ""
+        i.print(alloca("%s{who}: drawable %d{drawable_w}x%d{drawable_h} at %d{refresh_hz} Hz, render scale %d{want_hires}x%s{how}\n"))
+
+    // The window's drawable changed size: re-pick the render scale, and say
+    // so if it moved. This also happens just after startup when the desktop
+    // is scaled: SDL opens a fullscreen window at the panel's mode, and the
+    // window manager then grows it to the (larger) desktop.
+    private let drawable_changed = () ->
+        let old_hires = want_hires
+        let old_native = want_native
+        query_display()
+        repick()
+        if want_hires != old_hires || want_native != old_native then print_display("Display changed")
+
     let init_graphics = () ->
         let pm = argv.check_parm("-maxscale")
         if pm > 0 && pm < argv.count() - 1 then
@@ -364,8 +379,7 @@ module iv =
             if argv.check_parm("-mousemove") > 0 then novert = false
             query_display()
             repick()
-            let how = if want_native then " native 4:3" else ""
-            i.print(alloca("I_InitGraphics: drawable %d{drawable_w}x%d{drawable_h} at %d{refresh_hz} Hz, render scale %d{want_hires}x%s{how}\n"))
+            print_display("I_InitGraphics")
 
     // Match the streaming texture to the screens and the drawable.
     let sync_texture = () ->
@@ -797,9 +811,7 @@ module iv =
                 else if t == sdl2.windowevent then
                     // a resize, fullscreen toggle or DPI change: re-pick
                     // the render scale for the new drawable
-                    if e.window.event == sdl2.windowevent_size_changed then
-                        query_display()
-                        repick()
+                    if e.window.event == sdl2.windowevent_size_changed then drawable_changed()
                 else if t == sdl2.keydown_event || t == sdl2.keyup_event then
                     let k = e.key.keysym.sym
                     if t == sdl2.keydown_event && k == sdl2.key_return
