@@ -175,7 +175,7 @@ module isnd =
         let spec = sdl2.audio_spec {
             freq = output_rate, format = sdl2.audio_s16sys, channels = 2u8, silence = 0u8,
             samples = (u16) buffer_frames, padding = 0u16, size = 0u32,
-            callback = &callback, userdata = none(any*) }
+            callback = some(callback), userdata = none(any*) }
         let mut obtained = default(sdl2.audio_spec)
         // allowed_changes 0: SDL converts to exactly this format and buffer
         device = sdl2.open_audio(none(const cstr), 0, &spec, &obtained, 0)
