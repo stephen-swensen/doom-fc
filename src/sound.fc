@@ -421,7 +421,7 @@ module snd =
 
     // Per level startup code. Kills playing sounds at start of level,
     // determines music if any, changes music.
-    let const spmus = i32[] {
+    let spmus = const i32[] {
         // Song - Who? - Where?
         mus.e3m4,    // American  e4m1
         mus.e3m2,    // Romero    e4m2

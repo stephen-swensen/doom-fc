@@ -16,7 +16,7 @@ module g =
 
     let forwardmove = i32[] { 0x19, 0x32 }
     let sidemove = i32[] { 0x18, 0x28 }
-    let const angleturn = i32[] { 640, 1280, 320 }    // + slow turn
+    let angleturn = const i32[] { 640, 1280, 320 }    // + slow turn
 
     let gamekeydown = bool[] { len = 256 }
     let mut turnheld = 0    // for accelerative turning
@@ -52,7 +52,7 @@ module g =
     let mut tictrace = false
     let mut worldtrace = false
 
-    let const player_names = (const str)[] { dstr.hustr_plrgreen, dstr.hustr_plrindigo, dstr.hustr_plrbrown, dstr.hustr_plrred }
+    let player_names = const (const str)[] { dstr.hustr_plrgreen, dstr.hustr_plrindigo, dstr.hustr_plrbrown, dstr.hustr_plrred }
 
     // Builds a ticcmd from all of the available inputs or reads it from
     // the demo buffer. If recording a demo, write it out
@@ -494,14 +494,14 @@ module g =
             p.spawn_player(&ds.playerstarts[playernum])
 
     // DOOM Par Times
-    let const pars = i32[] {
+    let pars = const i32[] {
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 30, 75, 120, 90, 165, 180, 180, 30, 165,
         0, 90, 90, 90, 120, 90, 360, 240, 30, 170,
         0, 90, 45, 90, 150, 90, 90, 165, 30, 135
     }
     // DOOM II Par Times
-    let const cpars = i32[] {
+    let cpars = const i32[] {
         30, 90, 120, 120, 90, 150, 120, 120, 270, 90,    //  1-10
         210, 150, 150, 150, 210, 150, 420, 150, 210, 150,    // 11-20
         240, 150, 180, 150, 150, 300, 330, 420, 300, 180,    // 21-30

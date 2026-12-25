@@ -202,7 +202,7 @@ module w =
             numlumps = numlumps + n
             nfiles = nfiles + 1
 
-    let init_multiple_files = (paths: const str[]) ->
+    let init_multiple_files = (paths: const (const str)[]) ->
         for p in paths do add_file(p)
         if numlumps == 0 then i.fatal("W_InitFiles: no files found")
         lumpcache = alloc((any*?)[] { len = numlumps })!

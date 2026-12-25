@@ -1657,8 +1657,8 @@ module p =
 
     let bonusadd = 6
     // a weapon is found with two clip loads, a big item has five clip loads
-    let const maxammo = i32[] { 200, 50, 300, 50 }
-    let const clipammo = i32[] { 10, 4, 20, 1 }
+    let maxammo = const i32[] { 200, 50, 300, 50 }
+    let clipammo = const i32[] { 10, 4, 20, 1 }
 
     // Num is the number of clip loads, not the individual count (0 = 1/2 clip).
     // Returns false if the ammo can't be picked up at all
@@ -2051,8 +2051,8 @@ module p =
     // p_enemy
     // ==================================================================
 
-    let const opposite = i32[] { 4, 5, 6, 7, 0, 1, 2, 3, 8 }
-    let const diags = i32[] { 3, 1, 5, 7 }
+    let opposite = const i32[] { 4, 5, 6, 7, 0, 1, 2, 3, 8 }
+    let diags = const i32[] { 3, 1, 5, 7 }
 
     // ENEMY THINKING: Enemies are allways spawned with targetplayer = -1,
     // threshold = 0. Most monsters are spawned unaware of all players, but
@@ -2120,8 +2120,8 @@ module p =
         rnd.p_random() >= dist
 
     // Move in the current direction, returns false if the move is blocked.
-    let const xspeed = i32[] { 65536, 47000, 0, -47000, -65536, -47000, 0, 47000 }
-    let const yspeed = i32[] { 0, 47000, 65536, 47000, 0, -47000, -65536, -47000 }
+    let xspeed = const i32[] { 65536, 47000, 0, -47000, -65536, -47000, 0, 47000 }
+    let yspeed = const i32[] { 0, 47000, 65536, 47000, 0, -47000, -65536, -47000 }
 
     let move = (actor: mobj*) ->
         if actor.movedir == di_nodir then return false
@@ -4407,13 +4407,13 @@ module p =
     // ==================================================================
 
     // Animating textures and planes. There is another anim_t used in wi_stuff.
-    let const animdef_istexture = i32[] { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }
-    let const animdef_endname = (const str)[] {
+    let animdef_istexture = const i32[] { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }
+    let animdef_endname = const (const str)[] {
         "NUKAGE3", "FWATER4", "SWATER4", "LAVA4", "BLOOD3", "RROCK08", "SLIME04", "SLIME08", "SLIME12",
         "BLODGR4", "SLADRIP3", "BLODRIP4", "FIREWALL", "GSTFONT3", "FIRELAVA", "FIREMAG3", "FIREBLU2",
         "ROCKRED3", "BFALL4", "SFALL4", "WFALL4", "DBRAIN4"
     }
-    let const animdef_startname = (const str)[] {
+    let animdef_startname = const (const str)[] {
         "NUKAGE1", "FWATER1", "SWATER1", "LAVA1", "BLOOD1", "RROCK05", "SLIME01", "SLIME05", "SLIME09",
         "BLODGR1", "SLADRIP1", "BLODRIP1", "FIREWALA", "GSTFONT1", "FIRELAV3", "FIREMAG1", "FIREBLU1",
         "ROCKRED1", "BFALL1", "SFALL1", "WFALL1", "DBRAIN1"
@@ -4963,7 +4963,7 @@ module p =
     // p_switch
     // ==================================================================
 
-    let const switch_name1 = (const str)[] {
+    let switch_name1 = const (const str)[] {
         // Doom shareware episode 1 switches
         "SW1BRCOM", "SW1BRN1", "SW1BRN2", "SW1BRNGN", "SW1BROWN", "SW1COMM", "SW1COMP", "SW1DIRT",
         "SW1EXIT", "SW1GRAY", "SW1GRAY1", "SW1METAL", "SW1PIPE", "SW1SLAD", "SW1STARG", "SW1STON1",
@@ -4975,7 +4975,7 @@ module p =
         "SW1PANEL", "SW1ROCK", "SW1MET2", "SW1WDMET", "SW1BRIK", "SW1MOD1", "SW1ZIM", "SW1STON6",
         "SW1TEK", "SW1MARB", "SW1SKULL"
     }
-    let const switch_name2 = (const str)[] {
+    let switch_name2 = const (const str)[] {
         "SW2BRCOM", "SW2BRN1", "SW2BRN2", "SW2BRNGN", "SW2BROWN", "SW2COMM", "SW2COMP", "SW2DIRT",
         "SW2EXIT", "SW2GRAY", "SW2GRAY1", "SW2METAL", "SW2PIPE", "SW2SLAD", "SW2STARG", "SW2STON1",
         "SW2STON2", "SW2STONE", "SW2STRTN",
@@ -4984,7 +4984,7 @@ module p =
         "SW2PANEL", "SW2ROCK", "SW2MET2", "SW2WDMET", "SW2BRIK", "SW2MOD1", "SW2ZIM", "SW2STON6",
         "SW2TEK", "SW2MARB", "SW2SKULL"
     }
-    let const switch_episode = i32[] {
+    let switch_episode = const i32[] {
         1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
         2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
         3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3

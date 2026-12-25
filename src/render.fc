@@ -301,7 +301,7 @@ module r =
 
     // FUZZTABLE, as rows down (+1) or up (-1); one row is a 320 base row,
     // so hires screens step v.hy screen rows.
-    let const fuzzoffset = i32[] {
+    let fuzzoffset = const i32[] {
         1, -1, 1, -1, 1, 1, -1,
         1, 1, -1, 1, 1, 1, -1,
         1, 1, 1, -1, -1, -1, -1,
@@ -1312,7 +1312,7 @@ module r =
             else
                 clip_pass_wall_segment(x1, x2 - 1)
 
-    let const checkcoord = i32[] {
+    let checkcoord = const i32[] {
         3, 0, 2, 1,
         3, 0, 2, 0,
         3, 1, 2, 0,

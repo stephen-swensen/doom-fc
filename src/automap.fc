@@ -58,7 +58,7 @@ module amap =
     // how much zoom-out per tic: pulls out to 0.5x in 1 second
     let m_zoomout = 64251               // (int)(FRACUNIT/1.02)
 
-    let const player_arrow = mline[] {
+    let player_arrow = const mline[] {
         mline { ax = -1048576, ay = 0, bx = 1198372, by = 0 },
         mline { ax = 1198372, ay = 0, bx = 599186, by = 299593 },
         mline { ax = 1198372, ay = 0, bx = 599186, by = -299593 },
@@ -67,7 +67,7 @@ module amap =
         mline { ax = -748983, ay = 0, bx = -1048576, by = 299593 },
         mline { ax = -748983, ay = 0, bx = -1048576, by = -299593 }
     }
-    let const cheat_player_arrow = mline[] {
+    let cheat_player_arrow = const mline[] {
         mline { ax = -1048576, ay = 0, bx = 1198372, by = 0 },
         mline { ax = 1198372, ay = 0, bx = 599186, by = 199728 },
         mline { ax = 1198372, ay = 0, bx = 599186, by = -199728 },
@@ -85,12 +85,12 @@ module amap =
         mline { ax = 199728, ay = -171196, bx = 237177, by = -208645 },
         mline { ax = 237177, ay = -208645, bx = 319565, by = -171196 }
     }
-    let const triangle_guy = mline[] {
+    let triangle_guy = const mline[] {
         mline { ax = -56819, ay = -32768, bx = 56819, by = -32768 },
         mline { ax = 56819, ay = -32768, bx = 0, by = 65536 },
         mline { ax = 0, ay = 65536, bx = -56819, by = -32768 }
     }
-    let const thintriangle_guy = mline[] {
+    let thintriangle_guy = const mline[] {
         mline { ax = -32768, ay = -45875, bx = 65536, by = 0 },
         mline { ax = 65536, ay = 0, bx = -32768, by = 45875 },
         mline { ax = -32768, ay = 45875, bx = -32768, by = -45875 }
@@ -161,7 +161,7 @@ module amap =
     let mut bigstate = false
     let mut markbuf = default(str)
     let mut nexttic = 0
-    let const litelevels = i32[] { 0, 4, 7, 10, 12, 14, 15, 15 }
+    let litelevels = const i32[] { 0, 4, 7, 10, 12, 14, 15, 15 }
     let mut litelevelscnt = 0
 
     let ftom = (x: i32) -> fx.mul(x << 16, scale_ftom)
@@ -672,7 +672,7 @@ module amap =
             l.by = by + y
             draw_mline(&l, color)
 
-    let const their_colors = i32[] { 7 * 16, 6 * 16, 4 * 16, 256 - 5 * 16 }
+    let their_colors = const i32[] { 7 * 16, 6 * 16, 4 * 16, 256 - 5 * 16 }
 
     let draw_players = () ->
         if !ds.netgame then
