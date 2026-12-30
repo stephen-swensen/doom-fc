@@ -126,6 +126,20 @@ module p =
 
     let is_mobj = (th: const thinker*) -> th.function == thinkf.mobj
 
+    // Every thinker, in the order they run.
+    let thinkers = () ->
+        let cap = &ds.thinkercap
+        let mut th = cap.next
+        loop
+            if th == cap then return
+            yield th
+            th = th.next
+
+    // The thinkers that are mobjs.
+    let mobjs = () ->
+        for th in thinkers() do
+            if is_mobj(th) then yield (mobj*) th
+
     let run_thinker = (th: thinker*) ->
         match th.function with
         | mobj -> mobj_thinker((mobj*) th)
@@ -309,32 +323,33 @@ module p =
                 thing.bnext = none(mobj*)
                 thing.bprev = none(mobj*)
 
-    let block_lines_iterator = (x: i32, y: i32, func: (line*) -> bool) ->
-        if x < 0 || y < 0 || x >= bmapwidth || y >= bmapheight then true
-        else
-            let offset = (i32) *(blockmap + (y * bmapwidth + x))
-            let mut list = blockmaplump + offset
-            loop
-                let n = (i32) *list
-                if n == -1 then break true
-                let ld = &r.lines[n]
-                list = list + 1
-                if ld.validcount != ds.validcount then
-                    ld.validcount = ds.validcount
-                    if !func(ld) then break false
+    // The lines in a block that have not been seen since validcount was last
+    // counted up.
+    let block_lines = (x: i32, y: i32) ->
+        if x < 0 || y < 0 || x >= bmapwidth || y >= bmapheight then return
+        let offset = (i32) *(blockmap + (y * bmapwidth + x))
+        let mut list = blockmaplump + offset
+        loop
+            let n = (i32) *list
+            if n == -1 then return
+            let ld = &r.lines[n]
+            list = list + 1
+            if ld.validcount != ds.validcount then
+                ld.validcount = ds.validcount
+                yield ld
 
-    let block_things_iterator = (x: i32, y: i32, func: (mobj*) -> bool) ->
-        if x < 0 || y < 0 || x >= bmapwidth || y >= bmapheight then true
-        else
-            let mut cur = blocklinks[y * bmapwidth + x]
-            loop
-                match cur with
-                | none -> break true
-                | some(mo) ->
-                    // the callback may unlink mo (P_RemoveMobj), but its
-                    // bnext stays valid, as in the original
-                    if !func(mo) then break false
-                    cur = mo.bnext
+    // The things in a block.
+    let block_things = (x: i32, y: i32) ->
+        if x < 0 || y < 0 || x >= bmapwidth || y >= bmapheight then return
+        let mut cur = blocklinks[y * bmapwidth + x]
+        loop
+            match cur with
+            | none -> return
+            | some(mo) ->
+                yield mo
+                // the loop may have unlinked mo (P_RemoveMobj), but its
+                // bnext stays valid, as in the original
+                cur = mo.bnext
 
     // Intercepts. The original's fixed MAXINTERCEPTS (128) array can be
     // overrun on long traces; we keep room for more so FC's bounds checks
@@ -378,35 +393,28 @@ module p =
         let y2 = if tracepositive then thing.y - thing.radius else thing.y + thing.radius
         let s1 = point_on_divline_side(x1, y1, &trace)
         let s2 = point_on_divline_side(x2, y2, &trace)
-        if s1 == s2 then return true
+        if s1 == s2 then return
         let dl = divline { x = x1, y = y1, dx = x2 - x1, dy = y2 - y1 }
         let frac = intercept_vector(&trace, &dl)
-        if frac < 0 then return true
+        if frac < 0 then return
         add_intercept(frac, intercepted.thing(thing))
-        true
 
-    let traverse_intercepts = (func: (intercept*) -> bool, maxfrac: i32) ->
-        let mut count = intercept_p
-        let mut result = true
-        loop
-            if count == 0 then break
-            count = count - 1
+    // The intercepts up to maxfrac, nearest first.
+    let sorted_intercepts = (maxfrac: i32) ->
+        for _ in 0..intercept_p do
             let mut dist = i32.max
             let mut best = 0
             for k in 0..intercept_p do
                 if intercepts[k].frac < dist then
                     dist = intercepts[k].frac
                     best = k
-            if dist > maxfrac then break
+            if dist > maxfrac then return
             let ic = &intercepts[best]
-            if !func(ic) then
-                result = false
-                break
+            yield ic
             ic.frac = i32.max
-        result
 
-    let path_traverse = (x1_0: i32, y1_0: i32, x2_0: i32, y2_0: i32, flags: i32,
-                         trav: (intercept*) -> bool) ->
+    // What the line from x1, y1 to x2, y2 meets, nearest first.
+    let path_intercepts = (x1_0: i32, y1_0: i32, x2_0: i32, y2_0: i32, flags: i32) ->
         let mut x1 = x1_0
         let mut y1 = y1_0
         let mut x2 = x2_0
@@ -462,16 +470,12 @@ module p =
         let mut mapx = xt1
         let mut mapy = yt1
         // step through map blocks; count is just a guard against looping
-        let mut failed = false
-        let mut count = 0
-        loop
-            if count >= 64 then break
-            if (flags & pt_addlines) != 0 && !block_lines_iterator(mapx, mapy, pit_add_line_intercepts) then
-                failed = true
-                break
-            if (flags & pt_addthings) != 0 && !block_things_iterator(mapx, mapy, pit_add_thing_intercepts) then
-                failed = true
-                break
+        for _ in 0..64 do
+            if (flags & pt_addlines) != 0 then
+                for ld in block_lines(mapx, mapy) do
+                    if !pit_add_line_intercepts(ld) then return
+            if (flags & pt_addthings) != 0 then
+                for thing in block_things(mapx, mapy) do pit_add_thing_intercepts(thing)
             if mapx == xt2 && mapy == yt2 then break
             if (yintercept >> 16) == mapy then
                 yintercept = yintercept + ystep
@@ -479,9 +483,8 @@ module p =
             else if (xintercept >> 16) == mapx then
                 xintercept = xintercept + xstep
                 mapy = mapy + mapystep
-            count = count + 1
         // go through the sorted list
-        if failed then false else traverse_intercepts(trav, fx.fracunit)
+        yield_all sorted_intercepts(fx.fracunit)
 
     // ==================================================================
     // p_mobj
@@ -990,11 +993,10 @@ module p =
         let xh = (tmbbox[box.right] - bmaporgx + maxradius) >> mapblockshift
         let yl = (tmbbox[box.bottom] - bmaporgy - maxradius) >> mapblockshift
         let yh = (tmbbox[box.top] - bmaporgy + maxradius) >> mapblockshift
-        let mut okay = true
         for bx in xl..xh + 1 do
             for by in yl..yh + 1 do
-                if okay && !block_things_iterator(bx, by, pit_stomp_thing) then okay = false
-        if !okay then return false
+                for other in block_things(bx, by) do
+                    if !pit_stomp_thing(other) then return false
         // the move is okay, so link the thing into its new position
         unset_thing_position(thing)
         thing.floorz = tmfloorz
@@ -1111,7 +1113,8 @@ module p =
         let mut yh = (tmbbox[box.top] - bmaporgy + maxradius) >> mapblockshift
         for bx in xl..xh + 1 do
             for by in yl..yh + 1 do
-                if !block_things_iterator(bx, by, pit_check_thing) then return false
+                for other in block_things(bx, by) do
+                    if !pit_check_thing(other) then return false
         // check lines
         xl = (tmbbox[box.left] - bmaporgx) >> mapblockshift
         xh = (tmbbox[box.right] - bmaporgx) >> mapblockshift
@@ -1119,7 +1122,8 @@ module p =
         yh = (tmbbox[box.top] - bmaporgy) >> mapblockshift
         for bx in xl..xh + 1 do
             for by in yl..yh + 1 do
-                if !block_lines_iterator(bx, by, pit_check_line) then return false
+                for ld in block_lines(bx, by) do
+                    if !pit_check_line(ld) then return false
         true
 
     // Attempt to move to a new position, crossing special lines unless
@@ -1208,31 +1212,30 @@ module p =
         tmxmove = fx.mul(newlen, finecosine(la))
         tmymove = fx.mul(newlen, finesine(la))
 
-    let ptr_slide_traverse = (ic: intercept*) ->
-        let li = match ic.d with
-        | line(l) -> l
-        | thing(_) ->
-            i.fatal("PTR_SlideTraverse: not a line?")
-            return false
-        let mut blocking = false
-        if (li.flags & ml.twosided) == 0 then
-            if point_on_line_side(slidemo.x, slidemo.y, li) != 0 then
-                return true    // don't hit the back side
-            blocking = true
-        else
-            // set openrange, opentop, openbottom
-            line_opening(li)
-            if openrange < slidemo.height then blocking = true    // doesn't fit
-            else if opentop - slidemo.z < slidemo.height then blocking = true    // mobj is too high
-            else if openbottom - slidemo.z > 24 * fx.fracunit then blocking = true    // too big a step up
-        if !blocking then return true    // this line doesn't block movement
-        // the line does block movement, see if it is closer than best so far
-        if ic.frac < bestslidefrac then
-            secondslidefrac = bestslidefrac
-            secondslideline = bestslideline
-            bestslidefrac = ic.frac
-            bestslideline = li
-        false    // stop
+    // Whether a line stops slidemo.
+    let blocks_slide = (li: line*) ->
+        // don't hit the back side
+        if (li.flags & ml.twosided) == 0 then return point_on_line_side(slidemo.x, slidemo.y, li) == 0
+        // set openrange, opentop, openbottom
+        line_opening(li)
+        openrange < slidemo.height                              // doesn't fit
+            || opentop - slidemo.z < slidemo.height             // mobj is too high
+            || openbottom - slidemo.z > 24 * fx.fracunit        // too big a step up
+
+    // Finds the first line that stops slidemo's move from x, y, and keeps it
+    // if it is closer than the best so far.
+    let slide_trace = (x: i32, y: i32) ->
+        for ic in path_intercepts(x, y, x + slidemo.momx, y + slidemo.momy, pt_addlines) do
+            match ic.d with
+            | thing(_) -> i.fatal("PTR_SlideTraverse: not a line?")
+            | line(li) when !blocks_slide(li) -> continue
+            | line(li) ->
+                if ic.frac < bestslidefrac then
+                    secondslidefrac = bestslidefrac
+                    secondslideline = bestslideline
+                    bestslidefrac = ic.frac
+                    bestslideline = li
+            break
 
     // The momx / momy move is bad, so try to slide along a wall. Find the
     // first line hit, move flush to it, and slide along it. This is a
@@ -1253,9 +1256,9 @@ module p =
             let leady = if mo.momy > 0 then mo.y + mo.radius else mo.y - mo.radius
             let traily = if mo.momy > 0 then mo.y - mo.radius else mo.y + mo.radius
             bestslidefrac = fx.fracunit + 1
-            ignore path_traverse(leadx, leady, leadx + mo.momx, leady + mo.momy, pt_addlines, ptr_slide_traverse)
-            ignore path_traverse(trailx, leady, trailx + mo.momx, leady + mo.momy, pt_addlines, ptr_slide_traverse)
-            ignore path_traverse(leadx, traily, leadx + mo.momx, traily + mo.momy, pt_addlines, ptr_slide_traverse)
+            slide_trace(leadx, leady)
+            slide_trace(trailx, leady)
+            slide_trace(leadx, traily)
             // move up to the wall
             if bestslidefrac == fx.fracunit + 1 then
                 // the move most have hit the middle, so stairstep
@@ -1393,7 +1396,8 @@ module p =
         bottomslope = -100 * fx.fracunit / 160
         attackrange = distance
         linetarget = none(mobj*)
-        ignore path_traverse(t1.x, t1.y, x2, y2, pt_addlines | pt_addthings, ptr_aim_traverse)
+        for ic in path_intercepts(t1.x, t1.y, x2, y2, pt_addlines | pt_addthings) do
+            if !ptr_aim_traverse(ic) then break
         if linetarget.is_some then aimslope else 0
 
     // If damage == 0, it is just a test trace that will leave linetarget set.
@@ -1406,60 +1410,35 @@ module p =
         shootz = t1.z + (t1.height >> 1) + 8 * fx.fracunit
         attackrange = distance
         aimslope = sl
-        ignore path_traverse(t1.x, t1.y, x2, y2, pt_addlines | pt_addthings, ptr_shoot_traverse)
+        for ic in path_intercepts(t1.x, t1.y, x2, y2, pt_addlines | pt_addthings) do
+            if !ptr_shoot_traverse(ic) then break
 
     // USE LINES
-    let mut usething = default(mobj*)
-
-    let ptr_use_traverse = (ic: intercept*) ->
-        let ln = match ic.d with
-        | line(l) -> l
-        | thing(_) -> return true
-        if ln.special == 0 then
-            line_opening(ln)
-            if openrange <= 0 then
-                snd.start_sound(usething, sfx.noway)
-                // can't use through a wall
-                return false
-            // not a special line, but keep checking
-            return true
-        let side = if point_on_line_side(usething.x, usething.y, ln) == 1 then 1 else 0
-        ignore use_special_line(usething, ln, side)
-        // can't use for than one special line in a row
-        false
-
     // Looks for special lines in front of the player to activate.
     let use_lines = (pl: player*) ->
         let mo = pl.mo!
-        usething = mo
         let angle = fx.fine(mo.angle)
         let x1 = mo.x
         let y1 = mo.y
         let x2 = x1 + (userange >> 16) * finecosine(angle)
         let y2 = y1 + (userange >> 16) * finesine(angle)
-        ignore path_traverse(x1, y1, x2, y2, pt_addlines, ptr_use_traverse)
+        for ic in path_intercepts(x1, y1, x2, y2, pt_addlines) do
+            match ic.d with
+            | thing(_) -> void()
+            | line(ln) when ln.special == 0 ->
+                line_opening(ln)
+                if openrange <= 0 then
+                    snd.start_sound(mo, sfx.noway)
+                    // can't use through a wall
+                    return
+                // not a special line, but keep checking
+            | line(ln) ->
+                let side = if point_on_line_side(mo.x, mo.y, ln) == 1 then 1 else 0
+                ignore use_special_line(mo, ln, side)
+                // can't use for than one special line in a row
+                return
 
     // RADIUS ATTACK
-    let mut bombsource = none(mobj*)
-    let mut bombspot = default(mobj*)
-    let mut bombdamage = 0
-
-    // "bombsource" is the creature that caused the explosion at "bombspot".
-    let pit_radius_attack = (thing: mobj*) ->
-        if (thing.flags & mf.shootable) == 0 then return true
-        // Boss spider and cyborg take no damage from concussion.
-        if thing.type == mt.cyborg || thing.type == mt.spider then return true
-        let dx = fx.iabs(thing.x - bombspot.x)
-        let dy = fx.iabs(thing.y - bombspot.y)
-        let mut dist = if dx > dy then dx else dy
-        dist = (dist - thing.radius) >> 16
-        if dist < 0 then dist = 0
-        if dist >= bombdamage then return true    // out of range
-        if check_sight(thing, bombspot) then
-            // must be in direct path
-            damage_mobj(thing, some(bombspot), bombsource, bombdamage - dist)
-        true
-
     // Source is the creature that caused the explosion at spot.
     let radius_attack = (spot: mobj*, source: mobj*?, damage: i32) ->
         let dist = (damage + maxradius) << 16
@@ -1467,47 +1446,49 @@ module p =
         let yl = (spot.y - dist - bmaporgy) >> mapblockshift
         let xh = (spot.x + dist - bmaporgx) >> mapblockshift
         let xl = (spot.x - dist - bmaporgx) >> mapblockshift
-        bombspot = spot
-        bombsource = source
-        bombdamage = damage
         for y in yl..yh + 1 do
             for x in xl..xh + 1 do
-                ignore block_things_iterator(x, y, pit_radius_attack)
+                for thing in block_things(x, y) do
+                    if (thing.flags & mf.shootable) == 0 then continue
+                    // Boss spider and cyborg take no damage from concussion.
+                    if thing.type == mt.cyborg || thing.type == mt.spider then continue
+                    let dx = fx.iabs(thing.x - spot.x)
+                    let dy = fx.iabs(thing.y - spot.y)
+                    let mut away = if dx > dy then dx else dy
+                    away = (away - thing.radius) >> 16
+                    if away < 0 then away = 0
+                    if away >= damage then continue    // out of range
+                    if check_sight(thing, spot) then
+                        // must be in direct path
+                        damage_mobj(thing, some(spot), source, damage - away)
 
     // SECTOR HEIGHT CHANGING
-    let mut crushchange = false
-    let mut nofit = false
-
-    let pit_change_sector = (thing: mobj*) ->
-        if thing_height_clip(thing) then return true    // keep checking
-        // crunch bodies to giblets
-        if thing.health <= 0 then
-            ignore set_mobj_state(thing, sn.gibs)
-            thing.flags = thing.flags & ~mf.solid
-            thing.height = 0
-            thing.radius = 0
-            return true    // keep checking
-        // crunch dropped items
-        if (thing.flags & mf.dropped) != 0 then
-            remove_mobj(thing)
-            return true    // keep checking
-        if (thing.flags & mf.shootable) == 0 then return true    // assume it is bloody gibs or something
-        nofit = true
-        if crushchange && (ds.leveltime & 3) == 0 then
-            damage_mobj(thing, none(mobj*), none(mobj*), 10)
-            // spray blood in a random direction
-            let mo = spawn_mobj(thing.x, thing.y, thing.z + thing.height / 2, mt.blood)
-            mo.momx = (rnd.p_random() - rnd.p_random()) << 12
-            mo.momy = (rnd.p_random() - rnd.p_random()) << 12
-        true    // keep checking (crush other things)
-
     let change_sector = (sector: sector*, crunch: bool) ->
-        nofit = false
-        crushchange = crunch
+        let mut nofit = false
         // re-check heights for all things near the moving sector
         for x in sector.blockbox[box.left]..sector.blockbox[box.right] + 1 do
             for y in sector.blockbox[box.bottom]..sector.blockbox[box.top] + 1 do
-                ignore block_things_iterator(x, y, pit_change_sector)
+                for thing in block_things(x, y) do
+                    if thing_height_clip(thing) then continue
+                    // crunch bodies to giblets
+                    if thing.health <= 0 then
+                        ignore set_mobj_state(thing, sn.gibs)
+                        thing.flags = thing.flags & ~mf.solid
+                        thing.height = 0
+                        thing.radius = 0
+                        continue
+                    // crunch dropped items
+                    if (thing.flags & mf.dropped) != 0 then
+                        remove_mobj(thing)
+                        continue
+                    if (thing.flags & mf.shootable) == 0 then continue    // assume it is bloody gibs or something
+                    nofit = true
+                    if crunch && (ds.leveltime & 3) == 0 then
+                        damage_mobj(thing, none(mobj*), none(mobj*), 10)
+                        // spray blood in a random direction
+                        let mo = spawn_mobj(thing.x, thing.y, thing.z + thing.height / 2, mt.blood)
+                        mo.momx = (rnd.p_random() - rnd.p_random()) << 12
+                        mo.momy = (rnd.p_random() - rnd.p_random()) << 12
         nofit
 
     // ==================================================================
@@ -2256,15 +2237,9 @@ module p =
     let a_keendie = (mo: mobj*) ->
         a_fall(mo)
         // scan the remaining thinkers to see if all Keens are dead
-        let cap = &ds.thinkercap
-        let mut th = cap.next
-        loop
-            if th == cap then break
-            if is_mobj(th) then
-                let mo2 = (mobj*) th
-                if mo2 != mo && mo2.type == mo.type && mo2.health > 0 then
-                    return    // other Keen not dead
-            th = th.next
+        for mo2 in mobjs() do
+            if mo2 != mo && mo2.type == mo.type && mo2.health > 0 then
+                return    // other Keen not dead
         junk.tag = 666
         ignore ev_do_door(&junk, door_type.open)
 
@@ -2532,57 +2507,48 @@ module p =
             snd.start_sound(actor, sfx.skepch)
             damage_mobj(targ, some(actor), some(actor), damage)
 
-    // Detect a corpse that could be raised.
-    let mut corpsehit = default(mobj*)
-    let mut vileobj = default(mobj*)
-    let mut viletryx = 0
-    let mut viletryy = 0
-
-    let pit_vile_check = (thing: mobj*) ->
-        if (thing.flags & mf.corpse) == 0 then return true    // not a monster
-        if thing.tics != -1 then return true    // not lying still yet
-        if thing.info.raisestate == sn.null then return true    // monster doesn't have a raise state
-        let maxdist = thing.info.radius + info.mobjinfo[mt.vile].radius
-        if fx.iabs(thing.x - viletryx) > maxdist || fx.iabs(thing.y - viletryy) > maxdist then
-            return true    // not actually touching
-        corpsehit = thing
-        corpsehit.momx = 0
-        corpsehit.momy = 0
-        corpsehit.height = corpsehit.height << 2
-        let check = check_position(corpsehit, corpsehit.x, corpsehit.y)
-        corpsehit.height = corpsehit.height >> 2
-        if !check then return true    // doesn't fit here
-        false    // got one, so stop checking
+    // Whether a corpse could be raised by an arch-vile that has moved to x, y.
+    let can_raise = (corpse: mobj*, x: i32, y: i32) ->
+        if (corpse.flags & mf.corpse) == 0 then return false    // not a monster
+        if corpse.tics != -1 then return false    // not lying still yet
+        if corpse.info.raisestate == sn.null then return false    // monster doesn't have a raise state
+        let maxdist = corpse.info.radius + info.mobjinfo[mt.vile].radius
+        if fx.iabs(corpse.x - x) > maxdist || fx.iabs(corpse.y - y) > maxdist then
+            return false    // not actually touching
+        corpse.momx = 0
+        corpse.momy = 0
+        corpse.height = corpse.height << 2
+        let fits = check_position(corpse, corpse.x, corpse.y)
+        corpse.height = corpse.height >> 2
+        fits
 
     // Check for ressurecting a body
     let a_vilechase = (actor: mobj*) ->
         if actor.movedir != di_nodir then
             // check for corpses to raise
-            viletryx = actor.x + actor.info.speed * xspeed[actor.movedir]
-            viletryy = actor.y + actor.info.speed * yspeed[actor.movedir]
-            let xl = (viletryx - bmaporgx - maxradius * 2) >> mapblockshift
-            let xh = (viletryx - bmaporgx + maxradius * 2) >> mapblockshift
-            let yl = (viletryy - bmaporgy - maxradius * 2) >> mapblockshift
-            let yh = (viletryy - bmaporgy + maxradius * 2) >> mapblockshift
-            vileobj = actor
+            let tryx = actor.x + actor.info.speed * xspeed[actor.movedir]
+            let tryy = actor.y + actor.info.speed * yspeed[actor.movedir]
+            let xl = (tryx - bmaporgx - maxradius * 2) >> mapblockshift
+            let xh = (tryx - bmaporgx + maxradius * 2) >> mapblockshift
+            let yl = (tryy - bmaporgy - maxradius * 2) >> mapblockshift
+            let yh = (tryy - bmaporgy + maxradius * 2) >> mapblockshift
             for bx in xl..xh + 1 do
                 for by in yl..yh + 1 do
-                    // Call PIT_VileCheck to check whether object is a
-                    // corpse that canbe raised.
-                    if !block_things_iterator(bx, by, pit_vile_check) then
+                    for corpse in block_things(bx, by) do
+                        if !can_raise(corpse, tryx, tryy) then continue
                         // got one!
                         let temp = actor.target
-                        actor.target = some(corpsehit)
+                        actor.target = some(corpse)
                         a_facetarget(actor)
                         actor.target = temp
                         ignore set_mobj_state(actor, sn.vile_heal1)
-                        snd.start_sound(corpsehit, sfx.slop)
-                        let inf = corpsehit.info
-                        ignore set_mobj_state(corpsehit, inf.raisestate)
-                        corpsehit.height = corpsehit.height << 2
-                        corpsehit.flags = inf.flags
-                        corpsehit.health = inf.spawnhealth
-                        corpsehit.target = none(mobj*)
+                        snd.start_sound(corpse, sfx.slop)
+                        let inf = corpse.info
+                        ignore set_mobj_state(corpse, inf.raisestate)
+                        corpse.height = corpse.height << 2
+                        corpse.flags = inf.flags
+                        corpse.health = inf.spawnhealth
+                        corpse.target = none(mobj*)
                         return
         // Return to normal attack.
         a_chase(actor)
@@ -2796,15 +2762,9 @@ module p =
             if ds.playeringame[k] && ds.players[k].health > 0 then alive = true
         if !alive then return    // no one left alive, so do not end game
         // scan the remaining thinkers to see if all bosses are dead
-        let cap = &ds.thinkercap
-        let mut th = cap.next
-        loop
-            if th == cap then break
-            if is_mobj(th) then
-                let mo2 = (mobj*) th
-                if mo2 != mo && mo2.type == mo.type && mo2.health > 0 then
-                    return    // other boss not dead
-            th = th.next
+        for mo2 in mobjs() do
+            if mo2 != mo && mo2.type == mo.type && mo2.health > 0 then
+                return    // other boss not dead
         // victory!
         if ds.gamemode == gmode.commercial then
             if ds.gamemap == 7 then
@@ -2859,16 +2819,10 @@ module p =
         // find all the target spots
         numbraintargets = 0
         braintargeton = 0
-        let cap = &ds.thinkercap
-        let mut th = cap.next
-        loop
-            if th == cap then break
-            if is_mobj(th) then
-                let m = (mobj*) th
-                if m.type == mt.bosstarget then
-                    braintargets[numbraintargets] = m
-                    numbraintargets = numbraintargets + 1
-            th = th.next
+        for m in mobjs() do
+            if m.type == mt.bosstarget then
+                braintargets[numbraintargets] = m
+                numbraintargets = numbraintargets + 1
         snd.start_local_sound(sfx.bossit)
 
     let a_brainpain = (mo: mobj*) -> snd.start_local_sound(sfx.bospn)
@@ -3479,39 +3433,32 @@ module p =
         let tag = ln.tag
         for k in 0..r.numsectors do
             if r.sectors[k].tag == tag then
-                let cap = &ds.thinkercap
-                let mut th = cap.next
-                loop
-                    if th == cap then break
-                    // not a mobj
-                    if is_mobj(th) then
-                        let m = (mobj*) th
-                        // not a teleportman, or wrong sector
-                        if m.type == mt.teleportman && (m.subsector.sector - r.sectors.ptr) == (isize) k then
-                            let oldx = thing.x
-                            let oldy = thing.y
-                            let oldz = thing.z
-                            if !teleport_move(thing, m.x, m.y) then return 0
-                            thing.z = thing.floorz    // fixme: not needed?
-                            match thing.player with
-                            | some(tp) -> tp.viewz = thing.z + tp.viewheight
-                            | none -> void()
-                            // spawn teleport fog at source and destination
-                            let mut fog = spawn_mobj(oldx, oldy, oldz, mt.tfog)
-                            snd.start_sound(fog, sfx.telept)
-                            let an = fx.fine(m.angle)
-                            fog = spawn_mobj(m.x + 20 * finecosine(an), m.y + 20 * finesine(an), thing.z, mt.tfog)
-                            // emit sound, where?
-                            snd.start_sound(fog, sfx.telept)
-                            // don't move for a bit
-                            if thing.player.is_some then thing.reactiontime = 18
-                            thing.angle = m.angle
-                            thing.momx = 0
-                            thing.momy = 0
-                            thing.momz = 0
-                            thing.interp.snap = 0    // draw it there, don't slide
-                            return 1
-                    th = th.next
+                for m in mobjs() do
+                    // not a teleportman, or wrong sector
+                    if m.type == mt.teleportman && (m.subsector.sector - r.sectors.ptr) == (isize) k then
+                        let oldx = thing.x
+                        let oldy = thing.y
+                        let oldz = thing.z
+                        if !teleport_move(thing, m.x, m.y) then return 0
+                        thing.z = thing.floorz    // fixme: not needed?
+                        match thing.player with
+                        | some(tp) -> tp.viewz = thing.z + tp.viewheight
+                        | none -> void()
+                        // spawn teleport fog at source and destination
+                        let mut fog = spawn_mobj(oldx, oldy, oldz, mt.tfog)
+                        snd.start_sound(fog, sfx.telept)
+                        let an = fx.fine(m.angle)
+                        fog = spawn_mobj(m.x + 20 * finecosine(an), m.y + 20 * finesine(an), thing.z, mt.tfog)
+                        // emit sound, where?
+                        snd.start_sound(fog, sfx.telept)
+                        // don't move for a bit
+                        if thing.player.is_some then thing.reactiontime = 18
+                        thing.angle = m.angle
+                        thing.momx = 0
+                        thing.momy = 0
+                        thing.momz = 0
+                        thing.interp.snap = 0    // draw it there, don't slide
+                        return 1
         0
 
     // ==================================================================
@@ -5533,10 +5480,7 @@ module p =
 
     let archive_thinkers = () ->
         // save off the current thinkers
-        let cap = &ds.thinkercap
-        let mut th = cap.next
-        loop
-            if th == cap then break
+        for th in thinkers() do
             if is_mobj(th) then
                 *save_p = (u8) tc_mobj
                 save_p = save_p + 1
@@ -5549,7 +5493,6 @@ module p =
                 | none -> void()
                 mem.memcpy((any*) save_p, (const any*) &mo, saved_mobj_size)
                 save_p = save_p + saved_mobj_size
-            th = th.next
         // add a terminating marker
         *save_p = (u8) tc_end
         save_p = save_p + 1
@@ -5625,10 +5568,7 @@ module p =
     // T_MoveFloor, T_PlatRaise, T_LightFlash, T_StrobeFlash, T_Glow.
     let archive_specials = () ->
         // save off the current thinkers
-        let cap = &ds.thinkercap
-        let mut th = cap.next
-        loop
-            if th == cap then break
+        for th in thinkers() do
             let f = th.function
             if f == thinkf.nil then
                 let mut found = false
@@ -5658,7 +5598,6 @@ module p =
             else if f == thinkf.glow then
                 let g = (glow*) th
                 archive_special(tc_glow, th, size_of(glow), g.sector, field_ofs(g, &g.sector))
-            th = th.next
         // add a terminating marker
         *save_p = (u8) tc_endspecials
         save_p = save_p + 1

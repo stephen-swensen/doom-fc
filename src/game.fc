@@ -246,10 +246,7 @@ module g =
 
     let world_hash = () ->
         wh = 2166136261u32
-        let cap = &ds.thinkercap
-        let mut th = cap.next
-        loop
-            if th == cap then break
+        for th in p.thinkers() do
             mix((i32) th.function)
             if p.is_mobj(th) then
                 let mo = (mobj*) th
@@ -279,7 +276,6 @@ module g =
                 | none -> mix(-1)
                 mix_mobj_ref(mo.snext)
                 mix_mobj_ref(mo.bnext)
-            th = th.next
         for k in 0..dd.maxplayers do
             if ds.playeringame[k] then
                 let pl = &ds.players[k]

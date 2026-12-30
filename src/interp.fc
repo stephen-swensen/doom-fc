@@ -67,21 +67,15 @@ module interp =
             return
         snap_id = if snap_id >= 0x40000000 then 1 else snap_id + 1
         snap_setup = p.setup_count
-        let cap = &ds.thinkercap
-        let mut th = cap.next
-        loop
-            if th == cap then break
-            if th.function == thinkf.mobj then
-                let mo = (mobj*) th
-                mo.interp.x = mo.x
-                mo.interp.y = mo.y
-                mo.interp.z = mo.z
-                mo.interp.angle = mo.angle
-                mo.interp.viewz = match mo.player with
-                | some(pl) -> pl.viewz
-                | none -> 0
-                mo.interp.snap = snap_id
-            th = th.next
+        for mo in p.mobjs() do
+            mo.interp.x = mo.x
+            mo.interp.y = mo.y
+            mo.interp.z = mo.z
+            mo.interp.angle = mo.angle
+            mo.interp.viewz = match mo.player with
+            | some(pl) -> pl.viewz
+            | none -> 0
+            mo.interp.snap = snap_id
         for k in 0..r.numsectors do
             let sec = &r.sectors[k]
             sec.oldfloorheight = sec.floorheight
@@ -123,22 +117,16 @@ module interp =
         active = true
         nsaved = 0
         let pl = &ds.players[ds.consoleplayer]
-        let cap = &ds.thinkercap
-        let mut th = cap.next
-        loop
-            if th == cap then break
-            if th.function == thinkf.mobj then
-                let mo = (mobj*) th
-                let ip = &mo.interp
-                if ip.snap == snap_id && !far(ip.x, mo.x) && !far(ip.y, mo.y) && !far(ip.z, mo.z) then
-                    save_mobj(mo)
-                    let angle = if pl.mo == some(mo) then player_angle(pl, mo, f)
-                                else lerp_angle(ip.angle, mo.angle, f)
-                    mo.x = lerp(ip.x, mo.x, f)
-                    mo.y = lerp(ip.y, mo.y, f)
-                    mo.z = lerp(ip.z, mo.z, f)
-                    mo.angle = angle
-            th = th.next
+        for mo in p.mobjs() do
+            let ip = &mo.interp
+            if ip.snap == snap_id && !far(ip.x, mo.x) && !far(ip.y, mo.y) && !far(ip.z, mo.z) then
+                save_mobj(mo)
+                let angle = if pl.mo == some(mo) then player_angle(pl, mo, f)
+                            else lerp_angle(ip.angle, mo.angle, f)
+                mo.x = lerp(ip.x, mo.x, f)
+                mo.y = lerp(ip.y, mo.y, f)
+                mo.z = lerp(ip.z, mo.z, f)
+                mo.angle = angle
         cur_viewz = pl.viewz
         match pl.mo with
         | some(mo) ->
